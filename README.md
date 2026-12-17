@@ -100,6 +100,61 @@ authenticationmethods publickey
 Jeśli jest `passwordauthentication yes` albo `authenticationmethods any`, skrypt zatrzymał się na etapie przejściowym
 (był uruchomiony z sesji zalogowanej hasłem): zaloguj się kluczem i uruchom `sudo ./05-ssh-klucze.sh` jeszcze raz.
 
+**Sprawdzenie klucza awaryjnego.** Zrób je po pierwszym uruchomieniu skryptu 05 na matce, po każdej zmianie
+klucza awaryjnego i okresowo (np. raz na kwartał). Używaj **kopii z sejfu**: test sprawdza wtedy jednocześnie,
+że klucz działa i że kopia w sejfie jest kompletna (plik i passphrase).
+
+Odcisk palca klucza awaryjnego (potrzebny w kroku 3) pokazuje na laptopie, przy linii oznaczonej `[AWARYJNY]`:
+```bash
+./05-ssh-klucze.sh --sprawdz
+```
+
+Na laptopie z Linuksem albo WSL:
+
+1. Zapisz plik prywatny z menedżera haseł jako `~/.ssh/kwiatomat-awaryjny` i ogranicz do niego dostęp
+   (bez tego ssh odrzuci klucz z komunikatem `UNPROTECTED PRIVATE KEY FILE`):
+   ```bash
+   chmod 600 ~/.ssh/kwiatomat-awaryjny
+   ```
+2. Zaloguj się **tylko** tym kluczem (`IdentitiesOnly=yes`: ssh nie spróbuje Twojego zwykłego klucza z agenta).
+   Zapyta o passphrase klucza awaryjnego z menedżera haseł:
+   ```bash
+   ssh -i ~/.ssh/kwiatomat-awaryjny -o IdentitiesOnly=yes -p 2254 kw4@<adres>
+   ```
+3. W tej sesji sprawdź w dzienniku, którym kluczem nastąpiło logowanie (jeśli pojawi się menu SSH, wybierz
+   `4) Wyjdź do zwykłej konsoli Linux`). Ostatnia linia musi kończyć się odciskiem palca klucza awaryjnego
+   z `--sprawdz`, a nie Twojego klucza:
+   ```bash
+   sudo journalctl -t sshd -t sshd-session --since "-15min" | grep 'Accepted publickey'
+   ```
+4. Wyloguj się i usuń plik z dysku:
+   ```bash
+   rm ~/.ssh/kwiatomat-awaryjny
+   ```
+
+Na laptopie z Windows (PowerShell) kroki są te same. Zapisz plik jako `$HOME\.ssh\kwiatomat-awaryjny`:
+w tym folderze Windows nadaje mu właściwe uprawnienia, a w innym ssh może odrzucić klucz jako źle zabezpieczony.
+```powershell
+ssh -i "$HOME\.ssh\kwiatomat-awaryjny" -o IdentitiesOnly=yes -p 2254 kw4@<adres>
+```
+Krok 3 wykonujesz w otwartej sesji na kwiatomacie (polecenie jak wyżej). Na koniec:
+```powershell
+Remove-Item "$HOME\.ssh\kwiatomat-awaryjny"
+```
+
+Jeśli logowanie się nie udaje: `Permission denied (publickey)` oznacza, że klucza nie ma na tej maszynie
+(sprawdź `cat /etc/ssh/authorized_keys/kw4`) albo plik z sejfu jest inny niż klucz w `klucze/kw4`.
+Odcisk pliku z sejfu (nie pyta o passphrase) porównaj z linią `[AWARYJNY]` z `--sprawdz`:
+```bash
+ssh-keygen -lf ~/.ssh/kwiatomat-awaryjny
+```
+Błędna passphrase oznacza niekompletny wpis w sejfie. W obu przypadkach popraw to od razu,
+póki działają klucze adminów.
+
+**W prawdziwej awarii** (żaden klucz admina nie działa) postępujesz tak samo jak przy teście: plik z sejfu,
+logowanie, usunięcie pliku. Klucz awaryjny opuścił wtedy sejf, więc po awarii wygeneruj nowy, podmień go
+w `klucze/kw4` i uruchom `05-ssh-klucze.sh` na matce i na wszystkich automatach.
+
 Klony dostają klucze razem z obrazem dysku (06 ich nie usuwa).
 
 **Zmiana kluczy** (nowy admin, odejście admina): popraw `klucze/kw4` i uruchom skrypt ponownie na matce
