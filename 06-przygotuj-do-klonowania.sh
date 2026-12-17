@@ -9,7 +9,7 @@
 # Niczego poza tym nie zmienia: SSH, UFW, fail2ban, VPN, NoMachine, aplikacja, nazwa hosta,
 # machine-id i klucze SSH zostają bez zmian. Komputer NIE jest wyłączany.
 #
-# Uruchom jako root:   sudo ./02-przygotuj-do-klonowania.sh
+# Uruchom jako root:   sudo ./06-przygotuj-do-klonowania.sh
 
 set -uo pipefail
 export LC_ALL=C.UTF-8
@@ -20,7 +20,7 @@ okm()  { printf '  %s✔ %s%s\n' "$c_g" "$*" "$c_0"; }
 warn() { printf '  %s! %s%s\n' "$c_y" "$*" "$c_0"; }
 die()  { printf '%sBŁĄD: %s%s\n' "$c_r" "$*" "$c_0" >&2; exit 1; }
 
-[[ $EUID -eq 0 ]] || die "Uruchom przez sudo: sudo ./02-przygotuj-do-klonowania.sh"
+[[ $EUID -eq 0 ]] || die "Uruchom przez sudo: sudo ./06-przygotuj-do-klonowania.sh"
 
 step "Kwiatomat: sprzątanie przed klonowaniem ($(hostname))"
 say "Zajęte miejsce przed: $(df -h --output=used / | tail -n1 | xargs)"

@@ -1,6 +1,6 @@
 # Kwiatomat kw4: analiza bezpieczeństwa i zmiany
 
-Na podstawie audytu `audyt-kw4-Wyse-5070-Thin-Client-20261214-1101.txt` (2026-12-14, Dell Wyse 5070, Ubuntu 24.04.5).
+Na podstawie audytu `audyt/audyt-kw4-Wyse-5070-Thin-Client-20261214-1101.txt` (2026-12-14, Dell Wyse 5070, Ubuntu 24.04.5).
 Skrypt wprowadzający zmiany: [`03-zmiany-bezpieczenstwa.sh`](03-zmiany-bezpieczenstwa.sh).
 
 ---
@@ -51,7 +51,7 @@ Skrypt wprowadzający zmiany: [`03-zmiany-bezpieczenstwa.sh`](03-zmiany-bezpiecz
 
 ### Fałszywe alarmy w raporcie
 
-- **„Pliki VPN czytelne dla wszystkich: `/etc/openvpn/update-resolv-conf`”**: to standardowy skrypt z pakietu OpenVPN, bez haseł. Poprawiłem `00-audyt.sh`, żeby go nie zgłaszał.
+- **„Pliki VPN czytelne dla wszystkich: `/etc/openvpn/update-resolv-conf`”**: to standardowy skrypt z pakietu OpenVPN, bez haseł. Poprawiłem `audyt/00-audyt.sh`, żeby go nie zgłaszał.
 - **„Port nasłuchuje na WSZYSTKICH interfejsach” (SSH 2254, NoMachine 4012, avahi)**: ryzyko ogranicza UFW i to, że komputer stoi za routerem bez publicznego IP. Avahi i tak wyłączamy.
 - **„SSH nasłuchuje także na sieci komórkowej”**: modem LTE jest w routerze, nie w komputerze. Komputer ma tylko kabel do routera.
 
@@ -75,7 +75,7 @@ Skrypt nie zadaje żadnych pytań: wykonuje wszystkie kroki od początku do koń
 |---|---|---|
 | **1. Kopia zapasowa** | Kopiuje `/etc/ssh`, `common-auth`, `sysctl.d`, fail2ban, listę włączonych usług, stan UFW i radia do `/root/kwiatomat-backup-<data>/`. Cały przebieg zapisuje w `przebieg.log`. | Każdą zmianę da się cofnąć. |
 | **2. Root bez pytania o hasło** | `PermitRootLogin no` w `/etc/ssh/sshd_config.d/00-disable-root-login.conf` oraz blok `Match User root` z `PasswordAuthentication no` i `KbdInteractiveAuthentication no` na końcu `/etc/ssh/sshd_config` (tylko jeśli go tam nie ma; na kw4 już jest). Dodatkowo `passwd -l root`. | Bez bloku `Match` SSH zadaje pytanie o hasło roota, choć i tak odmówi. Z blokiem od razu odpowiada `Permission denied (publickey)`. |
-| **3. Utwardzenie SSH** | Plik `/etc/ssh/sshd_config.d/01-kwiatomat-hardening.conf`: `AllowUsers kw4`, `MaxAuthTries 3`, `LoginGraceTime 30`, rozłączanie martwych sesji po 10 min, bez przekierowań X11/portów/agenta, nowoczesne szyfry. **Gwarantuje dostęp SSH z sieci lokalnej `192.168.46.0/24`**: jeśli w UFW nie ma reguły dla portu 2254 z tej sieci, dodaje ją (zmienna `SSH_LAN`, istniejących reguł nie zmienia). Sprawdza składnię (`sshd -t`); przy błędzie przywraca kopię. Zmiany są stosowane od razu, bez automatycznego cofania (przetestowane na kilku automatach). | Mniej prób na połączenie, przejęte konto nie może tunelować ruchu dalej. Logowanie hasłem zostaje. |
+| **3. Utwardzenie SSH** | Plik `/etc/ssh/sshd_config.d/01-kwiatomat-hardening.conf`: `AllowUsers kw4`, `MaxAuthTries 3`, `LoginGraceTime 30`, rozłączanie martwych sesji po 10 min, bez przekierowań X11/portów/agenta, nowoczesne szyfry. **Gwarantuje dostęp SSH z sieci lokalnej `192.168.46.0/24`**: jeśli w UFW nie ma reguły dla portu 2254 z tej sieci, dodaje ją (zmienna `SSH_LAN`, istniejących reguł nie zmienia). Sprawdza składnię (`sshd -t`); przy błędzie przywraca kopię. Zmiany są stosowane od razu, bez automatycznego cofania (przetestowane na kilku automatach). | Mniej prób na połączenie, przejęte konto nie może tunelować ruchu dalej. Logowanie hasłem zostaje (wyłącza je dopiero `05-ssh-klucze.sh`, opis w README.md). |
 | **4. fail2ban** | Instaluje fail2ban, jail `sshd` na porcie 2254. **Sieci serwisowe nigdy nie są blokowane** (`ignoreip`): zawsze sieć lokalna `192.168.46.0/24`, a dodatkowo skrypt odczytuje z UFW podsieci, z których dozwolony jest SSH (na kw4: `192.168.46.0/24`, `10.8.46.0/24`, `192.168.255.0/24`). Można je podać ręcznie: `F2B_IGNORE="..."`. Usuwa dotychczasowe blokady. Pozostałe adresy: 5 błędnych haseł w 10 min = blokada 30 min, kolejne dłuższe (do 1 doby). | Logowanie z LAN i VPN zawsze działa. Uwaga: UFW wpuszcza SSH tylko z tych sieci, więc w praktyce fail2ban tylko rejestruje próby; ochronę zapewniają UFW, VPN i silne hasło. |
 | **5. Zbędne usługi** | Usuwa `cups-browsed`; wyłącza `bluetooth` (i radio przez rfkill), `kerneloops`, `snapd.autoimport`, `gnome-remote-desktop` (dodatkowo zamaskowany), `motd-news.timer`; wyłącza cloud-init (`/etc/cloud/cloud-init.disabled`). **Wyłącza kartę dźwiękową** (blokada sterowników `snd_*`, `soundcore`, `pcspkr` w `/etc/modprobe.d/kwiatomat-bez-dzwieku.conf`, działa po restarcie) **i dźwięki systemowe GNOME** (dconf, zablokowane dla wszystkich kont). Wyłącza też **SSSD, avahi, CUPS** (drukowanie) i **Wi-Fi**. | Mniej działających programów to mniej miejsc do ataku. |
 | **6. Puste hasła** | Usuwa `nullok` z `/etc/pam.d/common-auth`. | Konto z pustym hasłem nie zaloguje się nigdzie. |
@@ -149,7 +149,7 @@ Wybierz jeden wariant:
 2. **Osobne konto kiosku bez sudo** (problem W3). Docelowo: konto `kiosk` (autologowanie, aplikacja, bez sudo i bez SSH) i konto `kw4` tylko do administracji (SSH, sudo, bez autologowania). Wymaga przeniesienia `vending-app.service`, `vending_machine.desktop` i uprawnień do urządzeń (port szeregowy, ekran). Zrobimy to osobno, z testem na jednym automacie.
 3. **Szyfrowanie dysku** (problem W4): przy następnej instalacji lub klonowaniu (LUKS + TPM).
 4. **Unikalne hasło `kw4` na każdym automacie.** Jeśli dyski były klonowane, hasło jest prawdopodobnie wszędzie takie samo; to samo dotyczy kluczy hosta SSH. Porównaj odciski z raportów kilku automatów; muszą być różne.
-5. **Docelowo klucze SSH zamiast haseł**: po wdrożeniu `PasswordAuthentication no`.
+5. **Klucze SSH zamiast haseł**: skrypt `05-ssh-klucze.sh` (opis w README.md) instaluje klucze adminów i ustawia `PasswordAuthentication no`.
 6. **Reguła UFW `2254/tcp ALLOW IN 192.168.46.0/24`** (SSH z sieci lokalnej automatu): **zostaje celowo**, dostęp SSH z LAN ma działać zawsze. Skrypt dodaje ją, jeśli jej brakuje.
 7. **NoMachine** loguje tym samym hasłem `kw4`, a fail2ban go nie chroni. Trzymaj NoMachine zaktualizowane i dostępne tylko z VPN (UFW już to ogranicza do LAN i VPN).
 8. **ModemManager** działa, choć komputer nie ma modemu (LTE jest w routerze); można go wyłączyć: `systemctl disable --now ModemManager`.

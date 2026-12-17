@@ -1,5 +1,5 @@
 # Kwiatomat: klucze publiczne SSH, które mogą logować się na konto kw4.
-# Skrypt 06-ssh-klucze.sh instaluje ten plik jako /etc/ssh/authorized_keys/kw4 (właściciel root).
+# Skrypt 05-ssh-klucze.sh instaluje ten plik jako /etc/ssh/authorized_keys/kw4 (właściciel root).
 #
 # Zasady:
 #  - jedna linia = jeden klucz PUBLICZNY (plik *.pub), nigdy klucz prywatny,
@@ -12,7 +12,7 @@
 # i przysyła TYLKO plik ~/.ssh/id_ed25519.pub.
 #
 # Sprawdzenie pliku bez wprowadzania zmian (działa też na laptopie, bez root):
-#   ./06-ssh-klucze.sh --sprawdz
+#   ./05-ssh-klucze.sh --sprawdz
 #
 # Przykład (usuń # i wklej prawdziwe klucze):
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPGcRyX8iW5AbWhgZHYxCgOVNOls5bNpd/nMKOIxdxMA wiktorpeczar@flormatic.pl

@@ -5,7 +5,7 @@
 # Uruchom na kwiatomacie jako root:   ./03-zmiany-bezpieczenstwa.sh
 #
 # Czego skrypt NIE rusza: ustawień VPN (router, openvpn), istniejących reguł UFW, portu SSH (2254),
-# logowania SSH hasłem (zostaje włączone; wyłącza je 06-ssh-klucze.sh), NoMachine, aplikacji vending-app.
+# logowania SSH hasłem (zostaje włączone; wyłącza je 05-ssh-klucze.sh), NoMachine, aplikacji vending-app.
 # Skrypt NIE aktualizuje systemu i WYŁĄCZA wszystkie automatyczne aktualizacje.
 #
 # Skrypt NIE zadaje pytań: działa od początku do końca bez udziału użytkownika.

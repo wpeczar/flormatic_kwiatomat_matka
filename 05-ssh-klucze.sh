@@ -6,15 +6,15 @@
 # Plik ~/.ssh/authorized_keys przestaje być używany.
 #
 # Użycie:
-#   ./06-ssh-klucze.sh --sprawdz [plik]   tylko sprawdza plik z kluczami (bez root, niczego nie zmienia)
-#   sudo ./06-ssh-klucze.sh [plik]        instaluje klucze i wyłącza logowanie SSH hasłem
+#   ./05-ssh-klucze.sh --sprawdz [plik]   tylko sprawdza plik z kluczami (bez root, niczego nie zmienia)
+#   sudo ./05-ssh-klucze.sh [plik]        instaluje klucze i wyłącza logowanie SSH hasłem
 #
 # Skrypt nie zadaje pytań. Zabezpieczenie przed odcięciem: hasło jest wyłączane tylko wtedy, gdy
 #   - skrypt działa lokalnie (monitor albo NoMachine), albo
 #   - bieżąca sesja SSH zalogowała się kluczem, który jest w instalowanym pliku.
 # Jeśli jesteś zalogowany przez SSH HASŁEM, skrypt tylko instaluje klucze, a hasło dalej działa.
 # Wtedy zaloguj się kluczem w nowym oknie i uruchom skrypt jeszcze raz z tamtej sesji.
-# Wymuszenie (np. gdy nie da się ustalić sposobu logowania):   sudo FORCE=1 ./06-ssh-klucze.sh
+# Wymuszenie (np. gdy nie da się ustalić sposobu logowania):   sudo FORCE=1 ./05-ssh-klucze.sh
 #
 # Zmiana kluczy (nowy admin, odejście admina): popraw klucze/kw4 i uruchom skrypt ponownie.
 # Hasło kw4 zostaje: jest potrzebne do sudo, logowania przy monitorze i do NoMachine.
@@ -143,7 +143,7 @@ if [[ $MODE == sprawdz ]]; then
   exit 0
 fi
 
-[[ $EUID -eq 0 ]] || die "Uruchom przez sudo: sudo ./06-ssh-klucze.sh   (samo sprawdzenie pliku: ./06-ssh-klucze.sh --sprawdz)"
+[[ $EUID -eq 0 ]] || die "Uruchom przez sudo: sudo ./05-ssh-klucze.sh   (samo sprawdzenie pliku: ./05-ssh-klucze.sh --sprawdz)"
 SSHD="$(command -v sshd || echo /usr/sbin/sshd)"
 [[ -x $SSHD ]] || die "Nie znaleziono sshd (czy jest zainstalowany openssh-server?)."
 id "$SSH_USER" &>/dev/null || die "Konto '$SSH_USER' nie istnieje."
@@ -216,7 +216,7 @@ if [[ -f $AK ]]; then   # co się zmienia względem poprzedniej wersji
   cmp -s <(grep -Ev '^\s*(#|$)' "$AK") "$TMP/klucze" && say "Klucze bez zmian względem zainstalowanych."
 fi
 install -d -m 0755 -o root -g root "$AK_DIR"
-{ echo "# Zarządzane przez 06-ssh-klucze.sh ($TS). Nie edytuj tutaj: zmień klucze/$SSH_USER i uruchom skrypt."
+{ echo "# Zarządzane przez 05-ssh-klucze.sh ($TS). Nie edytuj tutaj: zmień klucze/$SSH_USER i uruchom skrypt."
   cat "$TMP/klucze"; } > "$TMP/ak"
 install -m 0644 -o root -g root "$TMP/ak" "$AK"
 okm "Zainstalowano $AK (root:root, 644)."
@@ -231,7 +231,7 @@ fi
 # ---------------------------------------------------------------------------
 step "4/5 Konfiguracja serwera SSH ($CONF)"
 {
-  echo "# Kwiatomat: logowanie SSH kluczami (06-ssh-klucze.sh, $TS)."
+  echo "# Kwiatomat: logowanie SSH kluczami (05-ssh-klucze.sh, $TS)."
   echo "# Klucze: $AK_DIR/<konto>, właściciel root. Plik ~/.ssh/authorized_keys NIE jest używany."
   echo "AuthorizedKeysFile $AK_DIR/%u"
   echo "PubkeyAuthentication yes"
@@ -301,7 +301,7 @@ ${c_y}================ KLUCZE ZAINSTALOWANE, HASŁO NADAL DZIAŁA ==============
 1. Tej sesji NIE zamykaj. W NOWYM oknie zaloguj się kluczem (bez możliwości użycia hasła):
      ssh -p $SSH_PORT -o PasswordAuthentication=no $SSH_USER@<adres-kwiatomatu>
 2. W tamtej sesji uruchom skrypt jeszcze raz: wtedy wyłączy logowanie hasłem.
-     cd $DIR && sudo ./06-ssh-klucze.sh
+     cd $DIR && sudo ./05-ssh-klucze.sh
 EOF
 fi
 echo

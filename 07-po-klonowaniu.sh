@@ -8,7 +8,7 @@
 # grub-common i grub-initrd-fallback.
 #
 # Uruchom na sklonowanym automacie jako root (bez pytań; poprawnego pliku nie zmienia):
-#   sudo ./05-po-klonowaniu.sh
+#   sudo ./07-po-klonowaniu.sh
 # Potem zrestartuj komputer i sprawdź, czy komunikat zniknął.
 
 set -uo pipefail
@@ -20,7 +20,7 @@ okm()  { printf '  %s✔ %s%s\n' "$c_g" "$*" "$c_0"; }
 warn() { printf '  %s! %s%s\n' "$c_y" "$*" "$c_0"; }
 die()  { printf '%sBŁĄD: %s%s\n' "$c_r" "$*" "$c_0" >&2; exit 1; }
 
-[[ $EUID -eq 0 ]] || die "Uruchom przez sudo: sudo ./05-po-klonowaniu.sh"
+[[ $EUID -eq 0 ]] || die "Uruchom przez sudo: sudo ./07-po-klonowaniu.sh"
 
 GE=/boot/grub/grubenv
 HDR='# GRUB Environment Block'
