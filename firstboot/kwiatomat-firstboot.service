@@ -1,0 +1,14 @@
+[Unit]
+Description=Kwiatomat: generowanie unikalnej tożsamości klonu (pierwsze uruchomienie)
+ConditionPathExists=/etc/kwiatomat/firstboot-pending
+After=local-fs.target systemd-machine-id-commit.service dbus.socket
+Before=ssh.service ssh.socket usbguard.service fail2ban.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/kwiatomat-firstboot.sh
+StandardOutput=journal+console
+
+[Install]
+WantedBy=multi-user.target

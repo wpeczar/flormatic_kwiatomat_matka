@@ -1,0 +1,1750 @@
+Audyt bezpieczeństwa Kwiatomatu
+Host: kw4-Wyse-5070-Thin-Client   Data: 2026-12-14T11:01:35+01:00
+
+
+######## SYSTEM ########
+
+--- Wersja systemu
+$ cat /etc/os-release
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+
+--- Jądro
+$ uname -a
+Linux kw4-Wyse-5070-Thin-Client 7.0.0-44-generic #44~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov 10 20:33:11 UTC 2 x86_64 x86_64 x86_64 GNU/Linux
+
+--- Czas działania
+$ uptime
+ 11:01:35 up  1:17,  2 users,  load average: 0.17, 0.09, 0.09
+
+--- Sprzęt
+$ bash -c dmidecode -s system-manufacturer; dmidecode -s system-product-name
+Dell Inc.
+Wyse 5070 Thin Client
+
+--- Wirtualizacja
+$ systemd-detect-virt
+none
+
+--- Dyski i szyfrowanie
+$ lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS
+NAME           SIZE TYPE FSTYPE   MOUNTPOINTS
+loop0           74M loop squashfs /snap/core22/2411
+loop1           74M loop squashfs /snap/core22/2292
+loop2         66.8M loop squashfs /snap/core24/1643
+loop3            4K loop squashfs /snap/bare/5
+loop4        252.8M loop squashfs /snap/firefox/8595
+loop5        260.3M loop squashfs /snap/firefox/8763
+loop6        531.4M loop squashfs /snap/gnome-42-2204/247
+loop7        606.1M loop squashfs /snap/gnome-46-2404/153
+loop8        531.5M loop squashfs /snap/gnome-42-2204/263
+loop9         91.7M loop squashfs /snap/gtk-common-themes/1535
+loop10         395M loop squashfs /snap/mesa-2404/1165
+loop11        50.1M loop squashfs /snap/snapd/27591
+loop12        49.3M loop squashfs /snap/snapd/26865
+sda          238.5G disk          
+├─sda1           1G part vfat     /boot/efi
+└─sda2       237.4G part ext4     /
+mmcblk0       14.7G disk          
+mmcblk0boot0     4M disk          
+mmcblk0boot1     4M disk          
+
+--- Montowania (opcje)
+$ findmnt -rno TARGET,OPTIONS /tmp /var/tmp /dev/shm /home
+SecureBoot disabled
+
+--- TPM
+$ bash -c ls /dev/tpm* 2>/dev/null || echo "brak TPM"
+/dev/tpm0
+/dev/tpmrm0
+
+
+######## AKTUALIZACJE ########
+
+--- Odświeżenie listy pakietów (tylko odczyt)
+$ apt-get -qq update
+cloud-init/noble-security,noble-security 26.2-0ubuntu1~24.04.3 all [upgradable from: 26.2-0ubuntu1~24.04.2]
+cpp-13-x86-64-linux-gnu/noble-security 13.3.0-6ubuntu2~24.04.2 amd64 [upgradable from: 13.3.0-6ubuntu2~24.04.1]
+cpp-13/noble-security 13.3.0-6ubuntu2~24.04.2 amd64 [upgradable from: 13.3.0-6ubuntu2~24.04.1]
+cups-bsd/noble-security 2.4.7-1.2ubuntu7.17 amd64 [upgradable from: 2.4.7-1.2ubuntu7.14]
+cups-client/noble-security 2.4.7-1.2ubuntu7.17 amd64 [upgradable from: 2.4.7-1.2ubuntu7.14]
+cups-common/noble-security,noble-security 2.4.7-1.2ubuntu7.17 all [upgradable from: 2.4.7-1.2ubuntu7.14]
+cups-core-drivers/noble-security 2.4.7-1.2ubuntu7.17 amd64 [upgradable from: 2.4.7-1.2ubuntu7.14]
+cups-daemon/noble-security 2.4.7-1.2ubuntu7.17 amd64 [upgradable from: 2.4.7-1.2ubuntu7.14]
+cups-ipp-utils/noble-security 2.4.7-1.2ubuntu7.17 amd64 [upgradable from: 2.4.7-1.2ubuntu7.14]
+cups-ppdc/noble-security 2.4.7-1.2ubuntu7.17 amd64 [upgradable from: 2.4.7-1.2ubuntu7.14]
+cups-server-common/noble-security,noble-security 2.4.7-1.2ubuntu7.17 all [upgradable from: 2.4.7-1.2ubuntu7.14]
+cups/noble-security 2.4.7-1.2ubuntu7.17 amd64 [upgradable from: 2.4.7-1.2ubuntu7.14]
+dbus-bin/noble-updates,noble-security 1.14.10-4ubuntu4.2 amd64 [upgradable from: 1.14.10-4ubuntu4.1]
+dbus-daemon/noble-updates,noble-security 1.14.10-4ubuntu4.2 amd64 [upgradable from: 1.14.10-4ubuntu4.1]
+dbus-session-bus-common/noble-updates,noble-updates,noble-security,noble-security 1.14.10-4ubuntu4.2 all [upgradable from: 1.14.10-4ubuntu4.1]
+dbus-system-bus-common/noble-updates,noble-updates,noble-security,noble-security 1.14.10-4ubuntu4.2 all [upgradable from: 1.14.10-4ubuntu4.1]
+dbus-user-session/noble-updates,noble-security 1.14.10-4ubuntu4.2 amd64 [upgradable from: 1.14.10-4ubuntu4.1]
+dbus-x11/noble-updates,noble-security 1.14.10-4ubuntu4.2 amd64 [upgradable from: 1.14.10-4ubuntu4.1]
+dbus/noble-updates,noble-security 1.14.10-4ubuntu4.2 amd64 [upgradable from: 1.14.10-4ubuntu4.1]
+dirmngr/noble-updates 2.4.4-2ubuntu17.7 amd64 [upgradable from: 2.4.4-2ubuntu17.6]
+eog/noble-updates,noble-security 45.3-1ubuntu2.1 amd64 [upgradable from: 45.3-1ubuntu2]
+g++-13-x86-64-linux-gnu/noble-security 13.3.0-6ubuntu2~24.04.2 amd64 [upgradable from: 13.3.0-6ubuntu2~24.04.1]
+g++-13/noble-security 13.3.0-6ubuntu2~24.04.2 amd64 [upgradable from: 13.3.0-6ubuntu2~24.04.1]
+gcc-13-base/noble-security 13.3.0-6ubuntu2~24.04.2 amd64 [upgradable from: 13.3.0-6ubuntu2~24.04.1]
+gcc-13-x86-64-linux-gnu/noble-security 13.3.0-6ubuntu2~24.04.2 amd64 [upgradable from: 13.3.0-6ubuntu2~24.04.1]
+gcc-13/noble-security 13.3.0-6ubuntu2~24.04.2 amd64 [upgradable from: 13.3.0-6ubuntu2~24.04.1]
+gcc-14-base/noble-security 14.2.0-4ubuntu2~24.04.2 amd64 [upgradable from: 14.2.0-4ubuntu2~24.04.1]
+gcc-14-base/noble-security 14.2.0-4ubuntu2~24.04.2 i386 [upgradable from: 14.2.0-4ubuntu2~24.04.1]
+gir1.2-harfbuzz-0.0/noble-updates,noble-security 8.3.0-2ubuntu0.1 amd64 [upgradable from: 8.3.0-2build2]
+gnome-control-center-data/noble-updates,noble-updates 1:46.7-0ubuntu0.24.04.7 all [upgradable from: 1:46.7-0ubuntu0.24.04.6]
+gnome-control-center-faces/noble-updates,noble-updates 1:46.7-0ubuntu0.24.04.7 all [upgradable from: 1:46.7-0ubuntu0.24.04.6]
+gnome-control-center/noble-updates 1:46.7-0ubuntu0.24.04.7 amd64 [upgradable from: 1:46.7-0ubuntu0.24.04.6]
+gnupg-l10n/noble-updates,noble-updates 2.4.4-2ubuntu17.7 all [upgradable from: 2.4.4-2ubuntu17.6]
+gnupg-utils/noble-updates 2.4.4-2ubuntu17.7 amd64 [upgradable from: 2.4.4-2ubuntu17.6]
+gnupg/noble-updates,noble-updates 2.4.4-2ubuntu17.7 all [upgradable from: 2.4.4-2ubuntu17.6]
+gpg-agent/noble-updates 2.4.4-2ubuntu17.7 amd64 [upgradable from: 2.4.4-2ubuntu17.6]
+gpg-wks-client/noble-updates 2.4.4-2ubuntu17.7 amd64 [upgradable from: 2.4.4-2ubuntu17.6]
+gpg/noble-updates 2.4.4-2ubuntu17.7 amd64 [upgradable from: 2.4.4-2ubuntu17.6]
+gpgconf/noble-updates 2.4.4-2ubuntu17.7 amd64 [upgradable from: 2.4.4-2ubuntu17.6]
+gpgsm/noble-updates 2.4.4-2ubuntu17.7 amd64 [upgradable from: 2.4.4-2ubuntu17.6]
+gpgv/noble-updates 2.4.4-2ubuntu17.7 amd64 [upgradable from: 2.4.4-2ubuntu17.6]
+gstreamer1.0-alsa/noble-updates,noble-security 1.24.2-1ubuntu0.8 amd64 [upgradable from: 1.24.2-1ubuntu0.7]
+gstreamer1.0-gl/noble-updates,noble-security 1.24.2-1ubuntu0.8 amd64 [upgradable from: 1.24.2-1ubuntu0.7]
+gstreamer1.0-plugins-base-apps/noble-updates,noble-security 1.24.2-1ubuntu0.8 amd64 [upgradable from: 1.24.2-1ubuntu0.7]
+gstreamer1.0-plugins-base/noble-updates,noble-security 1.24.2-1ubuntu0.8 amd64 [upgradable from: 1.24.2-1ubuntu0.7]
+gstreamer1.0-plugins-base/noble-updates,noble-security 1.24.2-1ubuntu0.8 i386 [upgradable from: 1.24.2-1ubuntu0.7]
+gstreamer1.0-plugins-good/noble-updates 1.24.2-1ubuntu1.11 amd64 [upgradable from: 1.24.2-1ubuntu1.10]
+gstreamer1.0-plugins-good/noble-updates 1.24.2-1ubuntu1.11 i386 [upgradable from: 1.24.2-1ubuntu1.10]
+gstreamer1.0-x/noble-updates,noble-security 1.24.2-1ubuntu0.8 amd64 [upgradable from: 1.24.2-1ubuntu0.7]
+gstreamer1.0-x/noble-updates,noble-security 1.24.2-1ubuntu0.8 i386 [upgradable from: 1.24.2-1ubuntu0.7]
+heif-gdk-pixbuf/noble-security 1.17.6-1ubuntu4.11 amd64 [upgradable from: 1.17.6-1ubuntu4.10]
+heif-thumbnailer/noble-security 1.17.6-1ubuntu4.11 amd64 [upgradable from: 1.17.6-1ubuntu4.10]
+keyboxd/noble-updates 2.4.4-2ubuntu17.7 amd64 [upgradable from: 2.4.4-2ubuntu17.6]
+libarchive13t64/noble-security 3.7.2-2ubuntu0.10 amd64 [upgradable from: 3.7.2-2ubuntu0.9]
+libasan8/noble-security 14.2.0-4ubuntu2~24.04.2 amd64 [upgradable from: 14.2.0-4ubuntu2~24.04.1]
+libatomic1/noble-security 14.2.0-4ubuntu2~24.04.2 amd64 [upgradable from: 14.2.0-4ubuntu2~24.04.1]
+libatomic1/noble-security 14.2.0-4ubuntu2~24.04.2 i386 [upgradable from: 14.2.0-4ubuntu2~24.04.1]
+libc-bin/noble-updates,noble-security 2.39-0ubuntu8.13 amd64 [upgradable from: 2.39-0ubuntu8.12]
+libc-dev-bin/noble-updates,noble-security 2.39-0ubuntu8.13 amd64 [upgradable from: 2.39-0ubuntu8.12]
+libc-devtools/noble-updates,noble-security 2.39-0ubuntu8.13 amd64 [upgradable from: 2.39-0ubuntu8.12]
+libc6-dbg/noble-updates,noble-security 2.39-0ubuntu8.13 amd64 [upgradable from: 2.39-0ubuntu8.12]
+libc6-dev/noble-updates,noble-security 2.39-0ubuntu8.13 amd64 [upgradable from: 2.39-0ubuntu8.12]
+libc6/noble-updates,noble-security 2.39-0ubuntu8.13 amd64 [upgradable from: 2.39-0ubuntu8.12]
+libc6/noble-updates,noble-security 2.39-0ubuntu8.13 i386 [upgradable from: 2.39-0ubuntu8.12]
+libcc1-0/noble-security 14.2.0-4ubuntu2~24.04.2 amd64 [upgradable from: 14.2.0-4ubuntu2~24.04.1]
+libcups2t64/noble-security 2.4.7-1.2ubuntu7.17 amd64 [upgradable from: 2.4.7-1.2ubuntu7.14]
+libcups2t64/noble-security 2.4.7-1.2ubuntu7.17 i386 [upgradable from: 2.4.7-1.2ubuntu7.14]
+libcupsimage2t64/noble-security 2.4.7-1.2ubuntu7.17 amd64 [upgradable from: 2.4.7-1.2ubuntu7.14]
+libdbus-1-3/noble-updates,noble-security 1.14.10-4ubuntu4.2 amd64 [upgradable from: 1.14.10-4ubuntu4.1]
+libdbus-1-3/noble-updates,noble-security 1.14.10-4ubuntu4.2 i386 [upgradable from: 1.14.10-4ubuntu4.1]
+libdjvulibre-text/noble-security,noble-security 3.5.28-2ubuntu0.24.04.3 all [upgradable from: 3.5.28-2ubuntu0.24.04.2]
+libdjvulibre21/noble-security 3.5.28-2ubuntu0.24.04.3 amd64 [upgradable from: 3.5.28-2ubuntu0.24.04.2]
+libexpat1-dev/noble-updates,noble-security 2.6.1-2ubuntu0.9 amd64 [upgradable from: 2.6.1-2ubuntu0.8]
+libexpat1/noble-updates,noble-security 2.6.1-2ubuntu0.9 amd64 [upgradable from: 2.6.1-2ubuntu0.8]
+libexpat1/noble-updates,noble-security 2.6.1-2ubuntu0.9 i386 [upgradable from: 2.6.1-2ubuntu0.8]
+libgcc-13-dev/noble-security 13.3.0-6ubuntu2~24.04.2 amd64 [upgradable from: 13.3.0-6ubuntu2~24.04.1]
+libgcc-s1/noble-security 14.2.0-4ubuntu2~24.04.2 amd64 [upgradable from: 14.2.0-4ubuntu2~24.04.1]
+libgcc-s1/noble-security 14.2.0-4ubuntu2~24.04.2 i386 [upgradable from: 14.2.0-4ubuntu2~24.04.1]
+libgfortran5/noble-security 14.2.0-4ubuntu2~24.04.2 amd64 [upgradable from: 14.2.0-4ubuntu2~24.04.1]
+libgomp1/noble-security 14.2.0-4ubuntu2~24.04.2 amd64 [upgradable from: 14.2.0-4ubuntu2~24.04.1]
+libgomp1/noble-security 14.2.0-4ubuntu2~24.04.2 i386 [upgradable from: 14.2.0-4ubuntu2~24.04.1]
+libgstreamer-gl1.0-0/noble-updates,noble-security 1.24.2-1ubuntu0.8 amd64 [upgradable from: 1.24.2-1ubuntu0.7]
+libgstreamer-plugins-base1.0-0/noble-updates,noble-security 1.24.2-1ubuntu0.8 amd64 [upgradable from: 1.24.2-1ubuntu0.7]
+libgstreamer-plugins-base1.0-0/noble-updates,noble-security 1.24.2-1ubuntu0.8 i386 [upgradable from: 1.24.2-1ubuntu0.7]
+libgstreamer-plugins-good1.0-0/noble-updates 1.24.2-1ubuntu1.11 amd64 [upgradable from: 1.24.2-1ubuntu1.10]
+libgstreamer-plugins-good1.0-0/noble-updates 1.24.2-1ubuntu1.11 i386 [upgradable from: 1.24.2-1ubuntu1.10]
+libharfbuzz-gobject0/noble-updates,noble-security 8.3.0-2ubuntu0.1 amd64 [upgradable from: 8.3.0-2build2]
+libharfbuzz-icu0/noble-updates,noble-security 8.3.0-2ubuntu0.1 amd64 [upgradable from: 8.3.0-2build2]
+libharfbuzz0b/noble-updates,noble-security 8.3.0-2ubuntu0.1 amd64 [upgradable from: 8.3.0-2build2]
+libharfbuzz0b/noble-updates,noble-security 8.3.0-2ubuntu0.1 i386 [upgradable from: 8.3.0-2build2]
+libheif-plugin-aomdec/noble-security 1.17.6-1ubuntu4.11 amd64 [upgradable from: 1.17.6-1ubuntu4.10]
+libheif-plugin-aomdec/noble-security 1.17.6-1ubuntu4.11 i386 [upgradable from: 1.17.6-1ubuntu4.10]
+libheif-plugin-aomenc/noble-security 1.17.6-1ubuntu4.11 amd64 [upgradable from: 1.17.6-1ubuntu4.10]
+libheif-plugin-aomenc/noble-security 1.17.6-1ubuntu4.11 i386 [upgradable from: 1.17.6-1ubuntu4.10]
+libheif-plugin-libde265/noble-security 1.17.6-1ubuntu4.11 amd64 [upgradable from: 1.17.6-1ubuntu4.10]
+libheif1/noble-security 1.17.6-1ubuntu4.11 amd64 [upgradable from: 1.17.6-1ubuntu4.10]
+libheif1/noble-security 1.17.6-1ubuntu4.11 i386 [upgradable from: 1.17.6-1ubuntu4.10]
+libhwasan0/noble-security 14.2.0-4ubuntu2~24.04.2 amd64 [upgradable from: 14.2.0-4ubuntu2~24.04.1]
+libicu74/noble-updates,noble-security 74.2-1ubuntu3.3 amd64 [upgradable from: 74.2-1ubuntu3.2]
+libicu74/noble-updates,noble-security 74.2-1ubuntu3.3 i386 [upgradable from: 74.2-1ubuntu3.2]
+Do aktualizacji: 156 (w tym bezpieczeństwa: 134)
+
+--- Automatyczne aktualizacje
+$ bash -c cat /etc/apt/apt.conf.d/20auto-upgrades 2>/dev/null; systemctl is-enabled unattended-upgrades 2>&1
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+enabled
+
+--- Ostatnie instalacje
+$ bash -c grep -h " install \| upgrade " /var/log/dpkg.log 2>/dev/null | tail -n 15
+2026-12-04 10:43:21 install linux-headers-7.0.0-44-generic:amd64 <none> 7.0.0-44.44~24.04.1
+2026-12-04 10:43:24 upgrade linux-headers-generic-hwe-24.04:amd64 7.0.0-42.42~24.04.1 7.0.0-44.44~24.04.1
+2026-12-04 10:43:24 upgrade linux-tools-common:all 6.8.0-149.149 6.8.0-151.151
+2026-12-04 10:43:24 install linux-hwe-7.0-tools-7.0.0-44:amd64 <none> 7.0.0-44.44~24.04.1
+2026-12-04 10:43:25 install linux-tools-7.0.0-44-generic:amd64 <none> 7.0.0-44.44~24.04.1
+2026-12-04 10:43:25 upgrade mesa-vdpau-drivers:amd64 25.2.8-0ubuntu0.24.04.4 25.2.8-0ubuntu0.24.04.5
+2026-12-04 10:43:25 upgrade mesa-vdpau-drivers:i386 25.2.8-0ubuntu0.24.04.4 25.2.8-0ubuntu0.24.04.5
+2026-12-04 10:43:25 upgrade mesa-vulkan-drivers:amd64 25.2.8-0ubuntu0.24.04.4 25.2.8-0ubuntu0.24.04.5
+2026-12-04 10:43:26 upgrade mesa-vulkan-drivers:i386 25.2.8-0ubuntu0.24.04.4 25.2.8-0ubuntu0.24.04.5
+2026-12-04 10:43:27 upgrade network-manager-config-connectivity-ubuntu:all 1.46.0-1ubuntu2.8 1.46.0-1ubuntu2.9
+2026-12-04 10:43:28 upgrade python3-jwt:all 2.7.0-1ubuntu0.4 2.7.0-1ubuntu0.6
+2026-12-04 10:43:28 upgrade python3-oauthlib:all 3.2.2-1 3.2.2-1ubuntu0.1
+2026-12-04 10:43:28 upgrade rfkill:amd64 2.39.3-9ubuntu6.6 2.39.3-9ubuntu6.7
+2026-12-04 10:43:28 upgrade snapd:amd64 2.77.1+ubuntu24.04 2.78+ubuntu24.04
+2026-12-04 10:43:30 upgrade zip:amd64 3.0-13ubuntu0.2 3.0-13ubuntu0.3
+
+--- Źródła pakietów
+$ bash -c grep -rhv "^\s*#" /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null | grep -v "^\s*$"
+Types: deb
+URIs: http://pl.archive.ubuntu.com/ubuntu/
+Suites: noble noble-updates noble-backports
+Components: main restricted universe multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+Types: deb
+URIs: http://security.ubuntu.com/ubuntu/
+Suites: noble-security
+Components: main restricted universe multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+Types: deb
+URIs: https://ppa.launchpadcontent.net/deadsnakes/ppa/ubuntu/
+Suites: noble
+Components: main
+Signed-By: 
+ -----BEGIN PGP PUBLIC KEY BLOCK-----
+ .
+ mQINBFl8fYEBEADQmGZ6pDrwY9iH9DVlwNwTOvOZ7q7lHXPl/TLfMs1tckMc/D9a
+ hsdBN9VWtMmo+RySvhkIe8X15r65TFs2HE8ft6j2e/4K472pObM1hB+ajiU/wYX2
+ Syq7DBlNm6YMP5/SyQzRxqis4Ja1uUjW4Q5/Csdf5In8uMzXj5D1P7qOiP2aNa0E
+ r3w6PXWRTuTihWZOsHv8npyVYDBRR6gEZbd3r86snI/7o8Bfmad3KjbxL7aOdNMw
+ AqQFaNKl7Y+UJpv1CNFIf+twcOoC0se1SrsVJlAH9HNHM7XGQsPUwpNvQlcmvr+t
+ 1vVS2m72lk3gyShDuJpi1TifGw+DoTqu54U0k+0sZm4pnQVeiizNkefU2UqOoGlt
+ 4oiG9nIhSX04xRlGes3Ya0OjNI5b1xbcYoR+r0c3odI+UCw3VSZtKDX/xlH1o/82
+ b8ouXeE7LA1i4DvGNj4VSvoxv4ggIznxMf+PkWXWKwRGsbAAXF52rr4FUaeaKoIU
+ DkJqHXAxrB3PQslZ+ZgBEukkQZF76NkqRqP1E7FXzZZMo2eEL7vtnhSzUlanOf42
+ ECBoWHVoZQaRFMNbGpqlg9aWedHGyetMStS3nH1sqanr+i4I8VR/UH+ilarPTW3T
+ E0apWlsH8+N3IKbRx2wgrRZNoQEuyVtvyewDFYShJB3Zxt7VCy67vKAl1QARAQAB
+ tBxMYXVuY2hwYWQgUFBBIGZvciBkZWFkc25ha2VziQJPBBMBCgA5AhsDBgsJCAcD
+ AgYVCAIJCgsEFgIDAQIeAQIXgBYhBPI8Wmz0dZd1lcifUbppMjZqdVd2BQJqx5+X
+ AAoJELppMjZqdVd2IesP/2V3UBpx2EZKPBpSALhat2oBcF4c/oUmBhDPqZuZ/r5/
+ 65t6B3Gvaz5QDkFG2VVQkceRHzP/h7OUwrUIrEN2pYU6MvYWJH+7AAH/VzArFXVg
+ D8HOq05XpHTa2X44Y5G6CBVYZik6h9H6RVEEnY3q0gOwDQoRL8IXDT9DBKx/jRIC
+ rFL/IGpQF86xkysEA0GTK3vbySQZD+et3lA+PJxiYdtfpEwptHJOqyLB84vmoVp6
+ pJcT3bTZ7ZcfhQBFcMffE0S4cnY+YKHfWVP69jsmPLTN6iw/Yl2NhYYYCuD5UN9w
+ L8K8/nLu+jBlNhntcrj17AJEomWFIJwlizGtiqZWwOWUJJ9y8p/Uo+jdABATl8ju
+ NREf/MFHgJzTNLdRiLMvA2zeQ2bW0gIbjKrZ7eJwB/BR3Cllan7CAmoSUaHFGnFZ
+ G4qjpTf/KaRwQ2ITLEaPGjEw1I98CLA4itN+2c76LCjFvaXJv/McoI7F9DVW9WhN
+ HXVKbQDMhRDfil3W9pT/PvKcu9JjE5j0Ezql9pyQtdHAOM3Pawufz9lU6CPNoQce
+ imhoiWmmhcMo+sZRUMyUOBUE1+Kcz/SHIfvNwguFgm9q1Nhhm0/NVFcimQn6fNo/
+ 23ZY8e/d69e3VhwvMX0QifGF/NnbRngzv4w+hL6JUVouCOXZZwPZtlqqRgpHWQsa
+ iQI4BBMBAgAiBQJZfH2BAhsDBgsJCAcDAgYVCAIJCgsEFgIDAQIeAQIXgAAKCRC6
+ aTI2anVXdvwhD/4oI3yckeKn9aJNNTJsyw4ydMkIAOdG+jbZsYv/rN73UVQF1RA8
+ HC71SDmbd0Nu80koBOX+USuLvvhoMIsARlD5dLx5f/zaQcYWJm/BtsMF/eZ4s1xs
+ enwW6PpXd8FpaTn1qtg/8+O999R4uSetAhhyf1vSRb/8U0sgSQd38mpZZFq352Uu
+ VisXnmCThj621loQubYJ3lwULSLs8wmgo4XIYH7UgdavV9dfplPh0M19RHQL3wTy
+ QP2KRNRq1rG7/n1XzUwDyqY6eMVhdVhvnxAGztvdFCySVzBRr/rCw6quhcYQwBqd
+ qaXhz63np+4mlUNfd8Eu+Vasb/tbteF/pDu0yeFMpK4X09Cwn2kYYCpq4XujijW+
+ iRWb4MO3G8LLi8oBAHP/k0CM/QvSRbbG8JDQkQDH37Efm8iE/EttJTixjKAIfyug
+ mvEHfcrnxaMoBioa6h6McQrMvI8bJirxorJzOVF4kY7xXvMYwjzaDC8G0fTA8SzQ
+ RaShksR3USXZjz8vS6tZ+YNamRHPoZ3Ua0bz4t2aCcu/fknVGsXcNBazNIK9WF26
+ 65Ut/b7lDbojXsUZ3PpuqOoeGQL9LRj7nmCI6ugoKkNp8ZXcGJ8BGw37Wep2ztyz
+ DohXp6f/4mGgy2KYV9R4S8D5yBDUU6BS7Su5nhQMStfdfr4FffLmnvFC9w==
+ =z5y4
+ -----END PGP PUBLIC KEY BLOCK-----
+Types: deb
+URIs: http://archive.ubuntu.com/ubuntu/
+Suites: noble noble-updates noble-backports
+Components: main universe restricted multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+Types: deb
+URIs: http://security.ubuntu.com/ubuntu/
+Suites: noble-security
+Components: main universe restricted multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+--- Ubuntu Pro
+$ pro status
+WARNING: this output is intended to be human readable, and subject to change.
+In scripts, prefer using machine readable data from the `pro api` command,
+or use `pro status --format json`.
+
+SERVICE          AVAILABLE  DESCRIPTION
+anbox-cloud      yes        Scalable Android in the cloud
+esm-apps         yes        Expanded Security Maintenance for Applications
+esm-infra        yes        Expanded Security Maintenance for Infrastructure
+fips-updates     yes        FIPS compliant crypto packages with stable security updates
+landscape        yes        Management and administration tool for Ubuntu
+livepatch        yes        Canonical Livepatch service
+realtime-kernel  yes        Ubuntu kernel with PREEMPT_RT patches integrated
+usg              yes        Security compliance and audit tools
+
+For a list of all Ubuntu Pro services, run 'pro status --all'
+
+This machine is not attached to an Ubuntu Pro subscription.
+See https://ubuntu.com/pro
+
+--- Snapy
+$ snap list
+
+
+######## SIEĆ ########
+
+--- Interfejsy
+$ ip -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+enp1s0           UP             192.168.46.150/24 
+wlp0s12f0        DOWN           
+
+--- Trasy
+$ ip route
+default via 192.168.46.1 dev enp1s0 proto static metric 100 
+192.168.46.0/24 dev enp1s0 proto kernel scope link src 192.168.46.150 metric 100 
+
+--- DNS
+$ resolvectl status --no-pager
+Global
+         Protocols: -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
+  resolv.conf mode: stub
+
+Link 2 (enp1s0)
+    Current Scopes: DNS
+         Protocols: +DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
+Current DNS Server: 8.8.8.8
+       DNS Servers: 8.8.8.8
+
+Link 3 (wlp0s12f0)
+    Current Scopes: none
+         Protocols: -DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
+Publiczny adres wyjściowy: 178.219.16.64
+
+
+######## OTWARTE PORTY ########
+
+--- Nasłuchujące gniazda TCP/UDP (z procesami)
+$ ss -tulpnH
+udp UNCONN 0      0             0.0.0.0:50379 0.0.0.0:* users:(("avahi-daemon",pid=633,fd=14))                 
+udp UNCONN 8640   0      192.168.46.150:5353  0.0.0.0:* users:(("nxserver.bin",pid=1600,fd=61))                
+udp UNCONN 0      0             0.0.0.0:5353  0.0.0.0:* users:(("nxserver.bin",pid=1600,fd=58))                
+udp UNCONN 0      0             0.0.0.0:5353  0.0.0.0:* users:(("avahi-daemon",pid=633,fd=12))                 
+udp UNCONN 0      0             0.0.0.0:4012  0.0.0.0:* users:(("nxd",pid=2178,fd=16))                         
+udp UNCONN 0      0          127.0.0.54:53    0.0.0.0:* users:(("systemd-resolve",pid=500,fd=16))              
+udp UNCONN 0      0       127.0.0.53%lo:53    0.0.0.0:* users:(("systemd-resolve",pid=500,fd=14))              
+udp UNCONN 0      0                [::]:5353     [::]:* users:(("avahi-daemon",pid=633,fd=13))                 
+udp UNCONN 0      0                [::]:44939    [::]:* users:(("avahi-daemon",pid=633,fd=15))                 
+udp UNCONN 0      0                [::]:4012     [::]:* users:(("nxd",pid=2178,fd=13))                         
+tcp LISTEN 0      4096          0.0.0.0:2254  0.0.0.0:* users:(("sshd",pid=3156,fd=3),("systemd",pid=1,fd=407))
+tcp LISTEN 0      64          127.0.0.1:25934 0.0.0.0:* users:(("nxserver.bin",pid=1600,fd=36))                
+tcp LISTEN 0      100         127.0.0.1:25001 0.0.0.0:* users:(("nxrunner.bin",pid=2272,fd=14))                
+tcp LISTEN 0      100           0.0.0.0:4012  0.0.0.0:* users:(("nxd",pid=2178,fd=7))                          
+tcp LISTEN 0      4096        127.0.0.1:631   0.0.0.0:* users:(("cupsd",pid=1216,fd=7))                        
+tcp LISTEN 0      4096       127.0.0.54:53    0.0.0.0:* users:(("systemd-resolve",pid=500,fd=17))              
+tcp LISTEN 0      5           127.0.0.1:61209 0.0.0.0:* users:(("glances",pid=1217,fd=4))                      
+tcp LISTEN 0      100         127.0.0.1:12001 0.0.0.0:* users:(("nxnode.bin",pid=2240,fd=20))                  
+tcp LISTEN 0      100         127.0.0.1:22857 0.0.0.0:* users:(("nxserver.bin",pid=1600,fd=28))                
+tcp LISTEN 0      4096    127.0.0.53%lo:53    0.0.0.0:* users:(("systemd-resolve",pid=500,fd=15))              
+tcp LISTEN 0      128         127.0.0.1:7001  0.0.0.0:* users:(("nxnode.bin",pid=2240,fd=27))                  
+tcp LISTEN 0      4096             [::]:2254     [::]:* users:(("sshd",pid=3156,fd=4),("systemd",pid=1,fd=413))
+tcp LISTEN 0      128             [::1]:7001     [::]:* users:(("nxnode.bin",pid=2240,fd=25))                  
+tcp LISTEN 0      100              [::]:4012     [::]:* users:(("nxd",pid=2178,fd=10))                         
+tcp LISTEN 0      4096            [::1]:631      [::]:* users:(("cupsd",pid=1216,fd=6))                        
+
+
+######## FIREWALL ########
+
+--- UFW
+$ ufw status verbose
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+5002/udp                   ALLOW IN    192.168.46.0/24            # Vending App UDP 1
+5012/udp                   ALLOW IN    192.168.46.0/24            # Vending App UDP 2
+4012/tcp                   ALLOW IN    10.8.46.0/24               # NoMachine TCP Access
+4012/udp                   ALLOW IN    10.8.46.0/24               # NoMachine UDP Access
+2254/tcp                   ALLOW IN    10.8.46.0/24               # Custom SSH Access
+2254/tcp                   ALLOW IN    192.168.46.0/24           
+4012/tcp                   ALLOW IN    192.168.255.0/24           # NoMachine TCP via RMS VPN
+4012/udp                   ALLOW IN    192.168.255.0/24           # NoMachine UDP via RMS VPN
+2254/tcp                   ALLOW IN    192.168.255.0/24           # Custom SSH via RMS VPN
+4012/tcp                   ALLOW IN    192.168.46.0/24            # NoMachine TCP Access LAN
+4012/udp                   ALLOW IN    192.168.46.0/24            # NoMachine UDP Access LAN
+
+
+--- nftables
+$ nft list ruleset
+# Warning: table ip filter is managed by iptables-nft, do not touch!
+table ip filter {
+	chain ufw-before-logging-input {
+	}
+
+	chain ufw-before-logging-output {
+	}
+
+	chain ufw-before-logging-forward {
+	}
+
+	chain ufw-before-input {
+		iifname "lo" counter packets 518 bytes 44282 accept
+		ct state related,established counter packets 111340 bytes 151986333 accept
+		ct state invalid counter packets 2 bytes 338 jump ufw-logging-deny
+		ct state invalid counter packets 2 bytes 338 drop
+		ip protocol icmp icmp type destination-unreachable counter packets 0 bytes 0 accept
+		ip protocol icmp icmp type time-exceeded counter packets 0 bytes 0 accept
+		ip protocol icmp icmp type parameter-problem counter packets 0 bytes 0 accept
+		ip protocol icmp icmp type echo-request counter packets 0 bytes 0 accept
+		udp sport 67 udp dport 68 counter packets 0 bytes 0 accept
+		counter packets 108 bytes 9210 jump ufw-not-local
+		ip daddr 224.0.0.251 udp dport 5353 counter packets 33 bytes 5223 accept
+		ip daddr 239.255.255.250 udp dport 1900 counter packets 0 bytes 0 accept
+		counter packets 75 bytes 3987 jump ufw-user-input
+	}
+
+	chain ufw-before-output {
+		oifname "lo" counter packets 518 bytes 44282 accept
+		ct state related,established counter packets 50236 bytes 3497338 accept
+		counter packets 282 bytes 21344 jump ufw-user-output
+	}
+
+	chain ufw-before-forward {
+		ct state related,established counter packets 0 bytes 0 accept
+		ip protocol icmp icmp type destination-unreachable counter packets 0 bytes 0 accept
+		ip protocol icmp icmp type time-exceeded counter packets 0 bytes 0 accept
+		ip protocol icmp icmp type parameter-problem counter packets 0 bytes 0 accept
+		ip protocol icmp icmp type echo-request counter packets 0 bytes 0 accept
+		counter packets 0 bytes 0 jump ufw-user-forward
+	}
+
+	chain ufw-after-input {
+		udp dport 137 counter packets 0 bytes 0 jump ufw-skip-to-policy-input
+		udp dport 138 counter packets 0 bytes 0 jump ufw-skip-to-policy-input
+		tcp dport 139 counter packets 0 bytes 0 jump ufw-skip-to-policy-input
+		tcp dport 445 counter packets 0 bytes 0 jump ufw-skip-to-policy-input
+		udp dport 67 counter packets 0 bytes 0 jump ufw-skip-to-policy-input
+		udp dport 68 counter packets 0 bytes 0 jump ufw-skip-to-policy-input
+		fib daddr type broadcast counter packets 68 bytes 2992 jump ufw-skip-to-policy-input
+	}
+
+	chain ufw-after-output {
+	}
+
+	chain ufw-after-forward {
+	}
+
+	chain ufw-after-logging-input {
+		limit rate 3/minute burst 10 packets counter packets 5 bytes 875 log prefix "[UFW BLOCK] "
+	}
+
+	chain ufw-after-logging-output {
+	}
+
+	chain ufw-after-logging-forward {
+		limit rate 3/minute burst 10 packets counter packets 0 bytes 0 log prefix "[UFW BLOCK] "
+	}
+
+	chain ufw-reject-input {
+	}
+
+	chain ufw-reject-output {
+	}
+
+	chain ufw-reject-forward {
+	}
+
+	chain ufw-track-input {
+	}
+
+	chain ufw-track-output {
+		ip protocol tcp ct state new counter packets 72 bytes 4320 accept
+		ip protocol udp ct state new counter packets 205 bytes 16824 accept
+	}
+
+	chain ufw-track-forward {
+	}
+
+	chain INPUT {
+		type filter hook input priority filter; policy drop;
+		counter packets 112056 bytes 152047269 jump ufw-before-logging-input
+		counter packets 112056 bytes 152047269 jump ufw-before-input
+		counter packets 161 bytes 10973 jump ufw-after-input
+		counter packets 93 bytes 7981 jump ufw-after-logging-input
+		counter packets 93 bytes 7981 jump ufw-reject-input
+		counter packets 93 bytes 7981 jump ufw-track-input
+	}
+
+	chain OUTPUT {
+		type filter hook output priority filter; policy accept;
+		counter packets 51126 bytes 3570150 jump ufw-before-logging-output
+		counter packets 51126 bytes 3570150 jump ufw-before-output
+		counter packets 372 bytes 28530 jump ufw-after-output
+		counter packets 372 bytes 28530 jump ufw-after-logging-output
+		counter packets 372 bytes 28530 jump ufw-reject-output
+		counter packets 372 bytes 28530 jump ufw-track-output
+	}
+
+	chain FORWARD {
+		type filter hook forward priority filter; policy drop;
+		counter packets 0 bytes 0 jump ufw-before-logging-forward
+		counter packets 0 bytes 0 jump ufw-before-forward
+		counter packets 0 bytes 0 jump ufw-after-forward
+		counter packets 0 bytes 0 jump ufw-after-logging-forward
+		counter packets 0 bytes 0 jump ufw-reject-forward
+		counter packets 0 bytes 0 jump ufw-track-forward
+	}
+
+	chain ufw-logging-deny {
+		ct state invalid limit rate 3/minute burst 10 packets counter packets 2 bytes 338 return
+		limit rate 3/minute burst 10 packets counter packets 0 bytes 0 log prefix "[UFW BLOCK] "
+	}
+
+	chain ufw-logging-allow {
+		limit rate 3/minute burst 10 packets counter packets 0 bytes 0 log prefix "[UFW ALLOW] "
+	}
+
+	chain ufw-skip-to-policy-input {
+		counter packets 68 bytes 2992 drop
+	}
+
+	chain ufw-skip-to-policy-output {
+		counter packets 0 bytes 0 accept
+	}
+
+	chain ufw-skip-to-policy-forward {
+		counter packets 0 bytes 0 drop
+	}
+
+	chain ufw-not-local {
+		fib daddr type local counter packets 6 bytes 360 return
+		fib daddr type multicast counter packets 34 bytes 5858 return
+		fib daddr type broadcast counter packets 68 bytes 2992 return
+		limit rate 3/minute burst 10 packets counter packets 0 bytes 0 jump ufw-logging-deny
+		counter packets 0 bytes 0 drop
+	}
+
+	chain ufw-user-input {
+		ip saddr 192.168.46.0/24 udp dport 5002 counter packets 0 bytes 0 accept
+		ip saddr 192.168.46.0/24 udp dport 5012 counter packets 0 bytes 0 accept
+		ip saddr 10.8.46.0/24 tcp dport 4012 counter packets 0 bytes 0 accept
+		ip saddr 10.8.46.0/24 udp dport 4012 counter packets 0 bytes 0 accept
+		ip saddr 10.8.46.0/24 tcp dport 2254 counter packets 0 bytes 0 accept
+		ip saddr 192.168.46.0/24 tcp dport 2254 counter packets 2 bytes 120 accept
+		ip saddr 192.168.255.0/24 tcp dport 4012 counter packets 0 bytes 0 accept
+		ip saddr 192.168.255.0/24 udp dport 4012 counter packets 0 bytes 0 accept
+		ip saddr 192.168.255.0/24 tcp dport 2254 counter packets 0 bytes 0 accept
+		ip saddr 192.168.46.0/24 tcp dport 4012 counter packets 0 bytes 0 accept
+		ip saddr 192.168.46.0/24 udp dport 4012 counter packets 0 bytes 0 accept
+	}
+
+	chain ufw-user-output {
+	}
+
+	chain ufw-user-forward {
+	}
+
+	chain ufw-user-logging-input {
+	}
+
+	chain ufw-user-logging-output {
+	}
+
+	chain ufw-user-logging-forward {
+	}
+
+	chain ufw-user-limit {
+		limit rate 3/minute burst 5 packets counter packets 0 bytes 0 log prefix "[UFW LIMIT BLOCK] "
+		counter packets 0 bytes 0 reject
+	}
+
+	chain ufw-user-limit-accept {
+		counter packets 0 bytes 0 accept
+	}
+}
+# Warning: table ip6 filter is managed by iptables-nft, do not touch!
+table ip6 filter {
+	chain ufw6-before-logging-input {
+	}
+
+	chain ufw6-before-logging-output {
+	}
+
+	chain ufw6-before-logging-forward {
+	}
+
+	chain ufw6-before-input {
+		iifname "lo" counter packets 4 bytes 280 accept
+		rt type 0 counter packets 0 bytes 0 drop
+		ct state related,established counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type echo-reply counter packets 0 bytes 0 accept
+		ct state invalid counter packets 0 bytes 0 jump ufw6-logging-deny
+		ct state invalid counter packets 0 bytes 0 drop
+		meta l4proto ipv6-icmp icmpv6 type destination-unreachable counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type packet-too-big counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type time-exceeded counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type parameter-problem counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type echo-request counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type nd-router-solicit ip6 hoplimit 255 counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type nd-router-advert ip6 hoplimit 255 counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type nd-neighbor-solicit ip6 hoplimit 255 counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type nd-neighbor-advert ip6 hoplimit 255 counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp xt match "icmp6" ip6 hoplimit 255 counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp xt match "icmp6" ip6 hoplimit 255 counter packets 0 bytes 0 accept
+		ip6 saddr fe80::/10 meta l4proto ipv6-icmp icmpv6 type mld-listener-query counter packets 0 bytes 0 accept
+		ip6 saddr fe80::/10 meta l4proto ipv6-icmp icmpv6 type mld-listener-report counter packets 0 bytes 0 accept
+		ip6 saddr fe80::/10 meta l4proto ipv6-icmp icmpv6 type mld-listener-done counter packets 0 bytes 0 accept
+		ip6 saddr fe80::/10 meta l4proto ipv6-icmp xt match "icmp6" counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp xt match "icmp6" ip6 hoplimit 255 counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp xt match "icmp6" ip6 hoplimit 255 counter packets 0 bytes 0 accept
+		ip6 saddr fe80::/10 meta l4proto ipv6-icmp xt match "icmp6" ip6 hoplimit 1 counter packets 0 bytes 0 accept
+		ip6 saddr fe80::/10 meta l4proto ipv6-icmp xt match "icmp6" ip6 hoplimit 1 counter packets 0 bytes 0 accept
+		ip6 saddr fe80::/10 meta l4proto ipv6-icmp xt match "icmp6" ip6 hoplimit 1 counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp xt match "icmp6" counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp xt match "icmp6" counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp xt match "icmp6" counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp xt match "icmp6" counter packets 0 bytes 0 accept
+		ip6 saddr fe80::/10 ip6 daddr fe80::/10 udp sport 547 udp dport 546 counter packets 0 bytes 0 accept
+		ip6 daddr ff02::fb udp dport 5353 counter packets 0 bytes 0 accept
+		ip6 daddr ff02::f udp dport 1900 counter packets 0 bytes 0 accept
+		counter packets 0 bytes 0 jump ufw6-user-input
+	}
+
+	chain ufw6-before-output {
+		oifname "lo" counter packets 4 bytes 280 accept
+		rt type 0 counter packets 0 bytes 0 drop
+		ct state related,established counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type destination-unreachable counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type packet-too-big counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type time-exceeded counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type parameter-problem counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type echo-request counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type echo-reply counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type nd-router-solicit ip6 hoplimit 255 counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type nd-neighbor-advert ip6 hoplimit 255 counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type nd-neighbor-solicit ip6 hoplimit 255 counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type nd-router-advert ip6 hoplimit 255 counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp xt match "icmp6" ip6 hoplimit 255 counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp xt match "icmp6" ip6 hoplimit 255 counter packets 0 bytes 0 accept
+		ip6 saddr fe80::/10 meta l4proto ipv6-icmp icmpv6 type mld-listener-query counter packets 0 bytes 0 accept
+		ip6 saddr fe80::/10 meta l4proto ipv6-icmp icmpv6 type mld-listener-report counter packets 0 bytes 0 accept
+		ip6 saddr fe80::/10 meta l4proto ipv6-icmp icmpv6 type mld-listener-done counter packets 0 bytes 0 accept
+		ip6 saddr fe80::/10 meta l4proto ipv6-icmp xt match "icmp6" counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp xt match "icmp6" ip6 hoplimit 255 counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp xt match "icmp6" ip6 hoplimit 255 counter packets 0 bytes 0 accept
+		ip6 saddr fe80::/10 meta l4proto ipv6-icmp xt match "icmp6" ip6 hoplimit 1 counter packets 0 bytes 0 accept
+		ip6 saddr fe80::/10 meta l4proto ipv6-icmp xt match "icmp6" ip6 hoplimit 1 counter packets 0 bytes 0 accept
+		ip6 saddr fe80::/10 meta l4proto ipv6-icmp xt match "icmp6" ip6 hoplimit 1 counter packets 0 bytes 0 accept
+		counter packets 0 bytes 0 jump ufw6-user-output
+	}
+
+	chain ufw6-before-forward {
+		rt type 0 counter packets 0 bytes 0 drop
+		ct state related,established counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type destination-unreachable counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type packet-too-big counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type time-exceeded counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type parameter-problem counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type echo-request counter packets 0 bytes 0 accept
+		meta l4proto ipv6-icmp icmpv6 type echo-reply counter packets 0 bytes 0 accept
+		counter packets 0 bytes 0 jump ufw6-user-forward
+	}
+
+	chain ufw6-after-input {
+		udp dport 137 counter packets 0 bytes 0 jump ufw6-skip-to-policy-input
+		udp dport 138 counter packets 0 bytes 0 jump ufw6-skip-to-policy-input
+		tcp dport 139 counter packets 0 bytes 0 jump ufw6-skip-to-policy-input
+		tcp dport 445 counter packets 0 bytes 0 jump ufw6-skip-to-policy-input
+		udp dport 546 counter packets 0 bytes 0 jump ufw6-skip-to-policy-input
+		udp dport 547 counter packets 0 bytes 0 jump ufw6-skip-to-policy-input
+	}
+
+	chain ufw6-after-output {
+	}
+
+	chain ufw6-after-forward {
+	}
+
+	chain ufw6-after-logging-input {
+		limit rate 3/minute burst 10 packets counter packets 0 bytes 0 log prefix "[UFW BLOCK] "
+	}
+
+	chain ufw6-after-logging-output {
+	}
+
+	chain ufw6-after-logging-forward {
+		limit rate 3/minute burst 10 packets counter packets 0 bytes 0 log prefix "[UFW BLOCK] "
+	}
+
+	chain ufw6-reject-input {
+	}
+
+	chain ufw6-reject-output {
+	}
+
+	chain ufw6-reject-forward {
+	}
+
+	chain ufw6-track-input {
+	}
+
+	chain ufw6-track-output {
+		meta l4proto tcp ct state new counter packets 0 bytes 0 accept
+		meta l4proto udp ct state new counter packets 0 bytes 0 accept
+	}
+
+	chain ufw6-track-forward {
+	}
+
+	chain INPUT {
+		type filter hook input priority filter; policy drop;
+		counter packets 4 bytes 280 jump ufw6-before-logging-input
+		counter packets 4 bytes 280 jump ufw6-before-input
+		counter packets 0 bytes 0 jump ufw6-after-input
+		counter packets 0 bytes 0 jump ufw6-after-logging-input
+		counter packets 0 bytes 0 jump ufw6-reject-input
+		counter packets 0 bytes 0 jump ufw6-track-input
+	}
+
+	chain OUTPUT {
+		type filter hook output priority filter; policy accept;
+		counter packets 4 bytes 280 jump ufw6-before-logging-output
+		counter packets 4 bytes 280 jump ufw6-before-output
+		counter packets 0 bytes 0 jump ufw6-after-output
+		counter packets 0 bytes 0 jump ufw6-after-logging-output
+		counter packets 0 bytes 0 jump ufw6-reject-output
+		counter packets 0 bytes 0 jump ufw6-track-output
+	}
+
+	chain FORWARD {
+		type filter hook forward priority filter; policy drop;
+		counter packets 0 bytes 0 jump ufw6-before-logging-forward
+		counter packets 0 bytes 0 jump ufw6-before-forward
+		counter packets 0 bytes 0 jump ufw6-after-forward
+		counter packets 0 bytes 0 jump ufw6-after-logging-forward
+		counter packets 0 bytes 0 jump ufw6-reject-forward
+		counter packets 0 bytes 0 jump ufw6-track-forward
+	}
+
+	chain ufw6-logging-deny {
+		ct state invalid limit rate 3/minute burst 10 packets counter packets 0 bytes 0 return
+		limit rate 3/minute burst 10 packets counter packets 0 bytes 0 log prefix "[UFW BLOCK] "
+	}
+
+	chain ufw6-logging-allow {
+		limit rate 3/minute burst 10 packets counter packets 0 bytes 0 log prefix "[UFW ALLOW] "
+	}
+
+	chain ufw6-skip-to-policy-input {
+		counter packets 0 bytes 0 drop
+	}
+
+	chain ufw6-skip-to-policy-output {
+		counter packets 0 bytes 0 accept
+	}
+
+	chain ufw6-skip-to-policy-forward {
+		counter packets 0 bytes 0 drop
+	}
+
+	chain ufw6-user-input {
+	}
+
+	chain ufw6-user-output {
+	}
+
+	chain ufw6-user-forward {
+	}
+
+	chain ufw6-user-logging-input {
+	}
+
+	chain ufw6-user-logging-output {
+	}
+
+	chain ufw6-user-logging-forward {
+	}
+
+	chain ufw6-user-limit {
+		limit rate 3/minute burst 5 packets counter packets 0 bytes 0 log prefix "[UFW LIMIT BLOCK] "
+		counter packets 0 bytes 0 reject
+	}
+
+	chain ufw6-user-limit-accept {
+		counter packets 0 bytes 0 accept
+	}
+}
+
+--- iptables
+$ iptables-save
+# Generated by iptables-save v1.8.10 (nf_tables) on Mon Dec 14 11:02:50 2026
+*filter
+:INPUT DROP [5:875]
+:FORWARD DROP [0:0]
+:OUTPUT ACCEPT [5:200]
+:ufw-after-forward - [0:0]
+:ufw-after-input - [0:0]
+:ufw-after-logging-forward - [0:0]
+:ufw-after-logging-input - [0:0]
+:ufw-after-logging-output - [0:0]
+:ufw-after-output - [0:0]
+:ufw-before-forward - [0:0]
+:ufw-before-input - [0:0]
+:ufw-before-logging-forward - [0:0]
+:ufw-before-logging-input - [0:0]
+:ufw-before-logging-output - [0:0]
+:ufw-before-output - [0:0]
+:ufw-logging-allow - [0:0]
+:ufw-logging-deny - [0:0]
+:ufw-not-local - [0:0]
+:ufw-reject-forward - [0:0]
+:ufw-reject-input - [0:0]
+:ufw-reject-output - [0:0]
+:ufw-skip-to-policy-forward - [0:0]
+:ufw-skip-to-policy-input - [0:0]
+:ufw-skip-to-policy-output - [0:0]
+:ufw-track-forward - [0:0]
+:ufw-track-input - [0:0]
+:ufw-track-output - [0:0]
+:ufw-user-forward - [0:0]
+:ufw-user-input - [0:0]
+:ufw-user-limit - [0:0]
+:ufw-user-limit-accept - [0:0]
+:ufw-user-logging-forward - [0:0]
+:ufw-user-logging-input - [0:0]
+:ufw-user-logging-output - [0:0]
+:ufw-user-output - [0:0]
+-A INPUT -j ufw-before-logging-input
+-A INPUT -j ufw-before-input
+-A INPUT -j ufw-after-input
+-A INPUT -j ufw-after-logging-input
+-A INPUT -j ufw-reject-input
+-A INPUT -j ufw-track-input
+-A FORWARD -j ufw-before-logging-forward
+-A FORWARD -j ufw-before-forward
+-A FORWARD -j ufw-after-forward
+-A FORWARD -j ufw-after-logging-forward
+-A FORWARD -j ufw-reject-forward
+-A FORWARD -j ufw-track-forward
+-A OUTPUT -j ufw-before-logging-output
+-A OUTPUT -j ufw-before-output
+-A OUTPUT -j ufw-after-output
+-A OUTPUT -j ufw-after-logging-output
+-A OUTPUT -j ufw-reject-output
+-A OUTPUT -j ufw-track-output
+-A ufw-after-input -p udp -m udp --dport 137 -j ufw-skip-to-policy-input
+-A ufw-after-input -p udp -m udp --dport 138 -j ufw-skip-to-policy-input
+-A ufw-after-input -p tcp -m tcp --dport 139 -j ufw-skip-to-policy-input
+-A ufw-after-input -p tcp -m tcp --dport 445 -j ufw-skip-to-policy-input
+-A ufw-after-input -p udp -m udp --dport 67 -j ufw-skip-to-policy-input
+-A ufw-after-input -p udp -m udp --dport 68 -j ufw-skip-to-policy-input
+-A ufw-after-input -m addrtype --dst-type BROADCAST -j ufw-skip-to-policy-input
+-A ufw-after-logging-forward -m limit --limit 3/min --limit-burst 10 -j LOG --log-prefix "[UFW BLOCK] "
+-A ufw-after-logging-input -m limit --limit 3/min --limit-burst 10 -j LOG --log-prefix "[UFW BLOCK] "
+-A ufw-before-forward -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A ufw-before-forward -p icmp -m icmp --icmp-type 3 -j ACCEPT
+-A ufw-before-forward -p icmp -m icmp --icmp-type 11 -j ACCEPT
+-A ufw-before-forward -p icmp -m icmp --icmp-type 12 -j ACCEPT
+-A ufw-before-forward -p icmp -m icmp --icmp-type 8 -j ACCEPT
+-A ufw-before-forward -j ufw-user-forward
+-A ufw-before-input -i lo -j ACCEPT
+-A ufw-before-input -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A ufw-before-input -m conntrack --ctstate INVALID -j ufw-logging-deny
+-A ufw-before-input -m conntrack --ctstate INVALID -j DROP
+-A ufw-before-input -p icmp -m icmp --icmp-type 3 -j ACCEPT
+-A ufw-before-input -p icmp -m icmp --icmp-type 11 -j ACCEPT
+-A ufw-before-input -p icmp -m icmp --icmp-type 12 -j ACCEPT
+-A ufw-before-input -p icmp -m icmp --icmp-type 8 -j ACCEPT
+-A ufw-before-input -p udp -m udp --sport 67 --dport 68 -j ACCEPT
+-A ufw-before-input -j ufw-not-local
+-A ufw-before-input -d 224.0.0.251/32 -p udp -m udp --dport 5353 -j ACCEPT
+-A ufw-before-input -d 239.255.255.250/32 -p udp -m udp --dport 1900 -j ACCEPT
+-A ufw-before-input -j ufw-user-input
+-A ufw-before-output -o lo -j ACCEPT
+-A ufw-before-output -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A ufw-before-output -j ufw-user-output
+-A ufw-logging-allow -m limit --limit 3/min --limit-burst 10 -j LOG --log-prefix "[UFW ALLOW] "
+-A ufw-logging-deny -m conntrack --ctstate INVALID -m limit --limit 3/min --limit-burst 10 -j RETURN
+-A ufw-logging-deny -m limit --limit 3/min --limit-burst 10 -j LOG --log-prefix "[UFW BLOCK] "
+-A ufw-not-local -m addrtype --dst-type LOCAL -j RETURN
+-A ufw-not-local -m addrtype --dst-type MULTICAST -j RETURN
+-A ufw-not-local -m addrtype --dst-type BROADCAST -j RETURN
+-A ufw-not-local -m limit --limit 3/min --limit-burst 10 -j ufw-logging-deny
+-A ufw-not-local -j DROP
+-A ufw-skip-to-policy-forward -j DROP
+-A ufw-skip-to-policy-input -j DROP
+-A ufw-skip-to-policy-output -j ACCEPT
+-A ufw-track-output -p tcp -m conntrack --ctstate NEW -j ACCEPT
+-A ufw-track-output -p udp -m conntrack --ctstate NEW -j ACCEPT
+-A ufw-user-input -s 192.168.46.0/24 -p udp -m udp --dport 5002 -j ACCEPT
+-A ufw-user-input -s 192.168.46.0/24 -p udp -m udp --dport 5012 -j ACCEPT
+-A ufw-user-input -s 10.8.46.0/24 -p tcp -m tcp --dport 4012 -j ACCEPT
+-A ufw-user-input -s 10.8.46.0/24 -p udp -m udp --dport 4012 -j ACCEPT
+-A ufw-user-input -s 10.8.46.0/24 -p tcp -m tcp --dport 2254 -j ACCEPT
+-A ufw-user-input -s 192.168.46.0/24 -p tcp -m tcp --dport 2254 -j ACCEPT
+-A ufw-user-input -s 192.168.255.0/24 -p tcp -m tcp --dport 4012 -j ACCEPT
+-A ufw-user-input -s 192.168.255.0/24 -p udp -m udp --dport 4012 -j ACCEPT
+-A ufw-user-input -s 192.168.255.0/24 -p tcp -m tcp --dport 2254 -j ACCEPT
+-A ufw-user-input -s 192.168.46.0/24 -p tcp -m tcp --dport 4012 -j ACCEPT
+-A ufw-user-input -s 192.168.46.0/24 -p udp -m udp --dport 4012 -j ACCEPT
+-A ufw-user-limit -m limit --limit 3/min -j LOG --log-prefix "[UFW LIMIT BLOCK] "
+-A ufw-user-limit -j REJECT --reject-with icmp-port-unreachable
+-A ufw-user-limit-accept -j ACCEPT
+COMMIT
+# Completed on Mon Dec 14 11:02:50 2026
+
+
+######## USŁUGI ########
+
+--- Działające usługi
+$ systemctl list-units --type=service --state=running --no-legend --no-pager
+  accounts-daemon.service         loaded active running Accounts Service
+  acpid.service                   loaded active running ACPI event daemon
+  avahi-daemon.service            loaded active running Avahi mDNS/DNS-SD Stack
+  colord.service                  loaded active running Manage, Install and Generate Color Profiles
+  cron.service                    loaded active running Regular background program processing daemon
+  cups.service                    loaded active running CUPS Scheduler
+  dbus.service                    loaded active running D-Bus System Message Bus
+  flormatic-display-guard.service loaded active running Flormatic X11 portrait and touch hotplug guard
+  fwupd.service                   loaded active running Firmware update daemon
+  gdm.service                     loaded active running GNOME Display Manager
+  glances.service                 loaded active running Glances
+  ModemManager.service            loaded active running Modem Manager
+  NetworkManager.service          loaded active running Network Manager
+  nxserver.service                loaded active running NoMachine Server daemon
+  packagekit.service              loaded active running PackageKit Daemon
+  polkit.service                  loaded active running Authorization Manager
+  power-profiles-daemon.service   loaded active running Power Profiles daemon
+  rsyslog.service                 loaded active running System Logging Service
+  rtkit-daemon.service            loaded active running RealtimeKit Scheduling Policy Service
+  ssh.service                     loaded active running OpenBSD Secure Shell server
+  switcheroo-control.service      loaded active running Switcheroo Control Proxy service
+  systemd-journald.service        loaded active running Journal Service
+  systemd-logind.service          loaded active running User Login Management
+  systemd-oomd.service            loaded active running Userspace Out-Of-Memory (OOM) Killer
+  systemd-resolved.service        loaded active running Network Name Resolution
+  systemd-timesyncd.service       loaded active running Network Time Synchronization
+  systemd-udevd.service           loaded active running Rule-based Manager for Device Events and Files
+  thermald.service                loaded active running Thermal Daemon Service
+  udisks2.service                 loaded active running Disk Manager
+  unattended-upgrades.service     loaded active running Unattended Upgrades Shutdown
+  upower.service                  loaded active running Daemon for power management
+  user@1000.service               loaded active running User Manager for UID 1000
+  vending-app.service             loaded active running Kwiatomat standalone V12.10.30 (bez agenta OTA)
+  wpa_supplicant.service          loaded active running WPA supplicant
+
+--- Usługi włączone przy starcie
+$ systemctl list-unit-files --type=service --state=enabled --no-legend --no-pager
+accounts-daemon.service                enabled enabled
+acpid.service                          enabled enabled
+anacron.service                        enabled enabled
+apparmor.service                       enabled enabled
+cloud-config.service                   enabled enabled
+cloud-final.service                    enabled enabled
+cloud-init-local.service               enabled enabled
+cloud-init.service                     enabled enabled
+console-setup.service                  enabled enabled
+cron.service                           enabled enabled
+cups.service                           enabled enabled
+dmesg.service                          enabled enabled
+e2scrub_reap.service                   enabled enabled
+etc-setserial.service                  enabled enabled
+flormatic-display-guard.service        enabled enabled
+getty@.service                         enabled enabled
+glances.service                        enabled enabled
+gpu-manager.service                    enabled enabled
+grub-common.service                    enabled enabled
+grub-initrd-fallback.service           enabled enabled
+keyboard-setup.service                 enabled enabled
+lm-sensors.service                     enabled enabled
+ModemManager.service                   enabled enabled
+networkd-dispatcher.service            enabled enabled
+NetworkManager-dispatcher.service      enabled enabled
+NetworkManager-wait-online.service     enabled enabled
+NetworkManager.service                 enabled enabled
+nxserver.service                       enabled enabled
+openvpn.service                        enabled enabled
+power-profiles-daemon.service          enabled enabled
+rsyslog.service                        enabled enabled
+secureboot-db.service                  enabled enabled
+setserial.service                      enabled enabled
+setvtrgb.service                       enabled enabled
+snapd.apparmor.service                 enabled enabled
+snapd.core-fixup.service               enabled enabled
+snapd.recovery-chooser-trigger.service enabled enabled
+snapd.seeded.service                   enabled enabled
+snapd.service                          enabled enabled
+snapd.system-shutdown.service          enabled enabled
+ssl-cert.service                       enabled enabled
+switcheroo-control.service             enabled enabled
+sysstat.service                        enabled enabled
+systemd-oomd.service                   enabled enabled
+systemd-pstore.service                 enabled enabled
+systemd-resolved.service               enabled enabled
+systemd-timesyncd.service              enabled enabled
+thermald.service                       enabled enabled
+ua-reboot-cmds.service                 enabled enabled
+ubuntu-advantage.service               enabled enabled
+udisks2.service                        enabled enabled
+ufw.service                            enabled enabled
+unattended-upgrades.service            enabled enabled
+vending-app.service                    enabled enabled
+wpa_supplicant.service                 enabled enabled
+
+--- Nasłuchujące sockety systemd
+$ systemctl list-sockets --no-pager
+LISTEN                                 UNIT                            ACTIVATES
+0.0.0.0:2254                           ssh.socket                      ssh.service
+[::]:2254                              ssh.socket                      ssh.service
+kobject-uevent 1                       systemd-udevd-kernel.socket     systemd-udevd.service
+/dev/rfkill                            systemd-rfkill.socket           systemd-rfkill.service
+/run/acpid.socket                      acpid.socket                    acpid.service
+/run/avahi-daemon/socket               avahi-daemon.socket             avahi-daemon.service
+/run/cups/cups.sock                    cups.socket                     cups.service
+/run/dbus/system_bus_socket            dbus.socket                     dbus.service
+/run/initctl                           systemd-initctl.socket          systemd-initctl.service
+/run/snapd-snap.socket                 snapd.socket                    snapd.service
+/run/snapd.socket                      snapd.socket                    snapd.service
+/run/systemd/fsck.progress             systemd-fsckd.socket            systemd-fsckd.service
+/run/systemd/io.systemd.sysext         systemd-sysext.socket           -
+/run/systemd/journal/dev-log           systemd-journald-dev-log.socket systemd-journald.service
+/run/systemd/journal/socket            systemd-journald.socket         systemd-journald.service
+/run/systemd/journal/stdout            systemd-journald.socket         systemd-journald.service
+/run/systemd/journal/syslog            syslog.socket                   rsyslog.service
+/run/systemd/oom/io.systemd.ManagedOOM systemd-oomd.socket             systemd-oomd.service
+/run/udev/control                      systemd-udevd-control.socket    systemd-udevd.service
+/run/uuidd/request                     uuidd.socket                    uuidd.service
+
+20 sockets listed.
+Pass --all to see loaded but inactive sockets, too.
+
+--- Timery
+$ systemctl list-timers --all --no-pager
+NEXT                          LEFT LAST                               PASSED UNIT                           ACTIVATES
+Mon 2026-12-14 11:09:07 CET   6min Fri 2026-12-04 10:43:44 CET             - man-db.timer                   man-db.service
+Mon 2026-12-14 11:10:00 CET   7min Mon 2026-12-14 11:00:12 CET  2min 40s ago sysstat-collect.timer          sysstat-collect.service
+Mon 2026-12-14 11:33:08 CET  30min Mon 2026-12-14 10:31:59 CET     30min ago anacron.timer                  anacron.service
+Mon 2026-12-14 11:57:58 CET  55min Mon 2026-12-14 10:13:08 CET     49min ago fwupd-refresh.timer            fwupd-refresh.service
+Mon 2026-12-14 18:48:19 CET     7h Mon 2026-12-14 10:15:23 CET     47min ago apt-daily.timer                apt-daily.service
+Tue 2026-12-15 00:00:00 CET    12h Mon 2026-12-14 09:24:35 CET             - dpkg-db-backup.timer           dpkg-db-backup.service
+Tue 2026-12-15 00:00:00 CET    12h Mon 2026-12-14 09:24:35 CET             - logrotate.timer                logrotate.service
+Tue 2026-12-15 00:07:00 CET    13h -                                       - sysstat-summary.timer          sysstat-summary.service
+Tue 2026-12-15 03:27:45 CET    16h -                                       - apt-daily-upgrade.timer        apt-daily-upgrade.service
+Tue 2026-12-15 09:49:12 CET    22h Mon 2026-12-14 09:49:12 CET  1h 13min ago update-notifier-download.timer update-notifier-download.service
+Tue 2026-12-15 09:59:10 CET    22h Mon 2026-12-14 09:59:10 CET   1h 3min ago systemd-tmpfiles-clean.timer   systemd-tmpfiles-clean.service
+Thu 2026-12-17 10:25:57 CET 2 days Tue 2025-09-30 16:33:15 CEST            - update-notifier-motd.timer     update-notifier-motd.service
+Sun 2026-12-20 03:10:22 CET 5 days Mon 2026-12-14 09:24:35 CET             - e2scrub_all.timer              e2scrub_all.service
+Mon 2026-12-21 00:56:48 CET 6 days Mon 2026-12-14 10:15:22 CET     47min ago fstrim.timer                   fstrim.service
+-                                - -                                       - apport-autoreport.timer        -
+-                                - -                                       - snapd.snap-repair.timer        snapd.snap-repair.service
+-                                - -                                       - ua-timer.timer                 ua-timer.service
+
+17 timers listed.
+
+--- Usługi z błędem
+$ systemctl --failed --no-pager
+  UNIT                         LOAD   ACTIVE SUB    DESCRIPTION
+● grub-common.service          loaded failed failed Record successful boot for GRUB
+● grub-initrd-fallback.service loaded failed failed GRUB failed boot detection
+● snapd.failure.service        loaded failed failed Failure handling of the snapd snap
+● snapd.seeded.service         loaded failed failed Wait until snapd is fully seeded
+● snapd.service                loaded failed failed Snap Daemon
+● snapd.socket                 loaded failed failed Socket activation for snappy daemon
+
+Legend: LOAD   → Reflects whether the unit definition was properly loaded.
+        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.
+        SUB    → The low-level unit activation state, values depend on unit type.
+
+6 loaded units listed.
+
+
+######## ZDALNY DOSTĘP POZA SSH ########
+Procesy: brak
+Pakiety: gnome-remote-desktop
+
+
+######## ŚRODOWISKO GRAFICZNE / KIOSK ########
+
+--- Menedżer logowania
+$ bash -c cat /etc/X11/default-display-manager 2>/dev/null; systemctl status display-manager --no-pager 2>/dev/null | head -n 3
+/usr/sbin/gdm3
+● gdm.service - GNOME Display Manager
+     Loaded: loaded (/usr/lib/systemd/system/gdm.service; static)
+     Active: active (running) since Mon 2026-12-14 09:44:09 CET; 1h 18min ago
+Autologowanie: AutomaticLogin=kw4
+Autologowanie konsoli: brak
+
+
+######## SSH ########
+port 2254
+listenaddress [::]:2254
+listenaddress 0.0.0.0:2254
+usepam yes
+logingracetime 120
+maxauthtries 6
+clientaliveinterval 0
+permitrootlogin no
+pubkeyauthentication yes
+passwordauthentication yes
+kbdinteractiveauthentication no
+x11forwarding yes
+permitemptypasswords no
+allowtcpforwarding yes
+allowagentforwarding yes
+ciphers chacha20-poly1305@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr,aes128-gcm@openssh.com,aes256-gcm@openssh.com
+macs umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1
+kexalgorithms sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256
+authenticationmethods any
+maxstartups 10:30:100
+permittunnel no
+
+--- Pliki konfiguracyjne SSH
+$ ls -la /etc/ssh/sshd_config.d/
+total 12
+drwxr-xr-x 2 root root 4096 Dec 14 09:39 .
+drwxr-xr-x 4 root root 4096 Dec 14 09:39 ..
+-rw-r--r-- 1 root root   19 Dec 14 09:39 00-disable-root-login.conf
+
+--- Odciski kluczy hosta SSH (porównaj między automatami: muszą być RÓŻNE)
+$ bash -c for k in /etc/ssh/ssh_host_*_key.pub; do ssh-keygen -lf "$k"; done
+256 SHA256:jdgZ2sao/fZcSb3dVI2+I5+yrvNy9NZkMRr2cRz4h/I root@kw4-Wyse-5070-Thin-Client (ECDSA)
+256 SHA256:bNDT+NWkDLIr+UZ0Y3QTAUh5rBTeI03jPHG6PnRFd34 root@kw4-Wyse-5070-Thin-Client (ED25519)
+3072 SHA256:GlPjRLl8OWLlDADSwJNxr+sbPReCZ6+suh8ylnx+8zg root@kw4-Wyse-5070-Thin-Client (RSA)
+
+--- machine-id (musi być różne na każdym automacie)
+$ cat /etc/machine-id
+e446e56367944b3d8fc52c43bdb830a5
+
+--- Pliki authorized_keys
+$ bash -c for f in /root/.ssh/authorized_keys /home/*/.ssh/authorized_keys; do [[ -f $f ]] && echo "$f: $(grep -cvE "^\s*(#|$)" "$f") kluczy" && awk "{print \"   \", \$1, \$NF}" "$f"; done
+/root/.ssh/authorized_keys: 0 kluczy
+/home/kw4/.ssh/authorized_keys: 0 kluczy
+
+
+######## PRÓBY LOGOWANIA SSH (7 dni) ########
+Nieudane próby: 11
+Top adresy z nieudanymi próbami:
+      7 192.168.46.115
+Udane logowania:
+      3 password kw4 192.168.46.115
+
+--- Ostatnie logowania
+$ last -n 20 -a
+kw4      pts/0        Mon Dec 14 09:47   still logged in    192.168.46.115
+kw4      :0           Mon Dec 14 09:44   still logged in    :0
+kw4      seat0        Mon Dec 14 09:44   still logged in    login screen
+reboot   system boot  Mon Dec 14 09:44   still running      7.0.0-44-generic
+kw4      pts/0        Mon Dec 14 09:30 - 09:41  (00:10)     192.168.46.115
+kw4      :0           Thu Dec 10 13:49 - crash (3+19:54)    :0
+kw4      seat0        Thu Dec 10 13:49 - crash (3+19:54)    login screen
+reboot   system boot  Thu Oct 15 17:58   still running      7.0.0-44-generic
+kw4      :0           Thu Dec 10 13:45 - crash (-55+20:47)  :0
+kw4      seat0        Thu Dec 10 13:45 - crash (-55+20:47)  login screen
+reboot   system boot  Thu Dec 10 13:45   still running      7.0.0-44-generic
+kw4      :0           Thu Dec 10 13:15 - crash  (00:29)     :0
+kw4      seat0        Thu Dec 10 13:15 - crash  (00:29)     login screen
+reboot   system boot  Thu Dec 10 13:15   still running      7.0.0-44-generic
+kw4      :0           Wed Dec  9 14:57 - down   (00:01)     :0
+kw4      seat0        Wed Dec  9 14:57 - down   (00:01)     login screen
+reboot   system boot  Wed Dec  9 14:56 - 14:58  (00:01)     7.0.0-44-generic
+kw4      pts/0        Wed Dec  9 13:18 - 13:18  (00:00)     192.168.46.129
+kw4      pts/0        Wed Dec  9 13:18 - 13:18  (00:00)     192.168.46.129
+kw4      pts/0        Wed Dec  9 13:16 - 13:17  (00:00)     192.168.46.129
+
+wtmp begins Thu Aug 21 18:05:14 2025
+
+--- Ostatnie nieudane logowania (lastb)
+$ lastb -n 20 -a
+                      Thu Jan  1 01:00 - 01:00  (00:00)
+                      Thu Jan  1 01:00 - 01:00  (00:00)
+kw4      ssh:notty    Mon Dec 14 09:42 - 09:42  (00:00)     192.168.46.115
+root     ssh:notty    Mon Dec 14 09:42 - 09:42  (00:00)     192.168.46.115
+root     ssh:notty    Mon Dec 14 09:42 - 09:42  (00:00)     192.168.46.115
+root     ssh:notty    Mon Dec 14 09:42 - 09:42  (00:00)     192.168.46.115
+wpeczar  ssh:notty    Mon Dec 14 09:26 - 09:26  (00:00)     192.168.46.115
+kw4      ssh:notty    Wed Dec  9 13:18 - 13:18  (00:00)     192.168.46.129
+kw4      ssh:notty    Wed Dec  9 13:18 - 13:18  (00:00)     192.168.46.129
+kw4      ssh:notty    Wed Dec  9 13:15 - 13:15  (00:00)     192.168.46.129
+
+btmp begins Wed Dec  9 13:15:15 2026
+
+
+######## FAIL2BAN ########
+
+
+######## KONTA ########
+
+--- Konta z powłoką logowania
+$ bash -c awk -F: '$7 !~ /(nologin|false|sync|halt|shutdown)$/ {print $1, "uid="$3, $6, $7}' /etc/passwd
+root uid=0 /root /bin/bash
+kw4 uid=1000 /home/kw4 /bin/bash
+nx uid=123 /var/NX/nx /etc/NX/nxserver
+
+--- Status haseł (bez hashy)
+$ bash -c for u in $(awk -F: '$7 !~ /(nologin|false|sync|halt|shutdown)$/ {print $1}' /etc/passwd); do passwd -S "$u"; done
+root L 2025-02-15 0 99999 7 -1
+kw4 P 2026-12-03 0 99999 7 -1
+nx L 2025-12-12 -1 -1 -1 -1
+
+--- Członkowie grup administracyjnych
+$ bash -c getent group sudo admin wheel lxd docker adm
+sudo:x:27:kw4
+lxd:x:123:
+adm:x:4:syslog,kw4
+
+--- Reguły sudo
+$ bash -c grep -rhv "^\s*#" /etc/sudoers /etc/sudoers.d/ 2>/dev/null | grep -v "^\s*$"
+Defaults	env_reset
+Defaults	mail_badpass
+Defaults	secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin"
+Defaults	use_pty
+root	ALL=(ALL:ALL) ALL
+%admin ALL=(ALL) ALL
+%sudo	ALL=(ALL:ALL) ALL
+@includedir /etc/sudoers.d
+
+--- Polityka haseł
+$ bash -c grep -E "^\s*(minlen|minclass|dcredit|ucredit|lcredit|ocredit)" /etc/security/pwquality.conf 2>/dev/null || echo "domyślna (brak pwquality)"; grep -E "^PASS_(MAX|MIN)_DAYS" /etc/login.defs
+domyślna (brak pwquality)
+PASS_MAX_DAYS	99999
+PASS_MIN_DAYS	0
+
+--- Katalogi domowe (uprawnienia)
+$ bash -c ls -ld /home/* /root
+drwxr-x--- 23 kw4  kw4  4096 Dec 14 10:59 /home/kw4
+drwx------  8 root root 4096 Oct 27 11:39 /root
+
+
+######## VPN (tylko wykrycie; konfiguracja NIE jest odczytywana) ########
+
+--- Interfejsy tunelowe
+$ bash -c ip -br link | grep -Ei "tun|tap|wg|ppp|ipsec|vti|xfrm" || echo brak
+brak
+
+--- Usługi VPN
+$ bash -c systemctl list-units --no-legend --no-pager | grep -Ei "openvpn|wg-quick|wireguard|strongswan|ipsec|charon|xl2tpd|pptp|softether|zerotier|tailscale" || echo brak
+  openvpn.service                                                                               loaded active exited    OpenVPN service
+
+--- Połączenia VPN w NetworkManager
+$ bash -c nmcli -t -f NAME,TYPE,AUTOCONNECT con show | grep -Ei "vpn|wireguard" || echo brak
+brak
+
+--- Uprawnienia plików VPN
+$ bash -c ls -la /etc/openvpn /etc/openvpn/client /etc/wireguard /etc/ipsec.d /etc/NetworkManager/system-connections 2>/dev/null
+/etc/NetworkManager/system-connections:
+total 8
+drwxr-xr-x 2 root root 4096 Jan  2  2026 .
+drwxr-xr-x 8 root root 4096 Dec  4 10:44 ..
+
+/etc/openvpn:
+total 28
+drwxr-xr-x   4 root root  4096 Oct 27 11:42 .
+drwxr-xr-x 147 root root 12288 Dec 14 10:13 ..
+drwxr-xr-x   2 root root  4096 Sep 17  2024 client
+drwxr-xr-x   2 root root  4096 Sep 17  2024 server
+-rwxr-xr-x   1 root root  1468 Sep 17  2024 update-resolv-conf
+
+/etc/openvpn/client:
+total 8
+drwxr-xr-x 2 root root 4096 Sep 17  2024 .
+drwxr-xr-x 4 root root 4096 Oct 27 11:42 ..
+
+
+######## MECHANIZMY OCHRONY ########
+
+--- AppArmor
+$ aa-status
+apparmor module is loaded.
+144 profiles are loaded.
+48 profiles are in enforce mode.
+   /snap/snapd/26865/usr/lib/snapd/snap-confine
+   /snap/snapd/27591/usr/lib/snapd/snap-confine
+   /usr/bin/evince
+   /usr/bin/evince-previewer
+   /usr/bin/evince-previewer//sanitized_helper
+   /usr/bin/evince-thumbnailer
+   /usr/bin/evince//sanitized_helper
+   /usr/bin/evince//snap_browsers
+   /usr/bin/man
+   /usr/lib/cups/backend/cups-pdf
+   /usr/lib/snapd/snap-confine
+   /usr/sbin/cups-browsed
+   /usr/sbin/cupsd
+   /usr/sbin/cupsd//third_party
+   lsb_release
+   man_filter
+   man_groff
+   nvidia_modprobe
+   nvidia_modprobe//kmod
+   plasmashell
+   plasmashell//QtWebEngineProcess
+   rsyslogd
+   snap-update-ns.firefox
+   snap-update-ns.mesa-2404
+   snap.firefox.firefox
+   snap.firefox.geckodriver
+   snap.firefox.hook.configure
+   snap.firefox.hook.disconnect-plug-host-hunspell
+   snap.firefox.hook.install
+   snap.firefox.hook.post-refresh
+   snap.mesa-2404.component-monitor
+   snap.mesa-2404.hook.connect-plug-kernel-gpu-2404
+   snap.mesa-2404.hook.disconnect-plug-kernel-gpu-2404
+   snap.mesa-2404.hook.install
+   snap.mesa-2404.hook.post-refresh
+   tcpdump
+   ubuntu_pro_apt_news
+   ubuntu_pro_esm_cache
+   ubuntu_pro_esm_cache//apt_methods
+   ubuntu_pro_esm_cache//apt_methods_gpgv
+   ubuntu_pro_esm_cache//cloud_id
+   ubuntu_pro_esm_cache//dpkg
+   ubuntu_pro_esm_cache//ps
+   ubuntu_pro_esm_cache//ubuntu_distro_info
+   ubuntu_pro_esm_cache_systemctl
+   ubuntu_pro_esm_cache_systemd_detect_virt
+   unix-chkpwd
+   unprivileged_userns
+5 profiles are in complain mode.
+   /usr/sbin/sssd
+   transmission-cli
+   transmission-daemon
+   transmission-gtk
+   transmission-qt
+0 profiles are in prompt mode.
+0 profiles are in kill mode.
+91 profiles are in unconfined mode.
+   1password
+   Discord
+   MongoDB Compass
+   QtWebEngineProcess
+   balena-etcher
+   brave
+   buildah
+   cam
+   ch-checkns
+   ch-run
+   chrome
+   crun
+   desktop-icons-ng
+   devhelp
+   element-desktop
+   epiphany
+   evolution
+   firefox
+   flatpak
+   foliate
+   geary
+   github-desktop
+   goldendict
+   ipa_verify
+   kchmviewer
+   keybase
+   lc-compliance
+   libcamerify
+   linux-sandbox
+   loupe
+   lxc-attach
+   lxc-create
+   lxc-destroy
+   lxc-execute
+   lxc-stop
+   lxc-unshare
+   lxc-usernsexec
+   mmdebstrap
+   msedge
+   nautilus
+   notepadqq
+   obsidian
+   opam
+   opera
+   pageedit
+   podman
+   polypane
+   privacybrowser
+   qcam
+   qmapshack
+   qutebrowser
+   rootlesskit
+   rpm
+   rssguard
+   runc
+   sbuild
+   sbuild-abort
+   sbuild-adduser
+   sbuild-apt
+   sbuild-checkpackages
+   sbuild-clean
+   sbuild-createchroot
+   sbuild-destroychroot
+   sbuild-distupgrade
+   sbuild-hold
+   sbuild-shell
+   sbuild-unhold
+   sbuild-update
+   sbuild-upgrade
+   scide
+   signal-desktop
+   slack
+   slirp4netns
+   steam
+   stress-ng
+   surfshark
+   systemd-coredump
+   thunderbird
+   toybox
+   trinity
+   tup
+   tuxedo-control-center
+   userbindmount
+   uwsgi-core
+   vdens
+   virtiofsd
+   vivaldi-bin
+   vpnns
+   vscode
+   wike
+   wpcom
+4 processes have profiles defined.
+3 processes are in enforce mode.
+   /usr/sbin/cupsd (1216) 
+   /usr/lib/cups/notifier/dbus (1236) /usr/sbin/cupsd
+   /usr/sbin/rsyslogd (703) rsyslogd
+0 processes are in complain mode.
+0 processes are in prompt mode.
+0 processes are in kill mode.
+1 processes are unconfined but have a profile defined.
+   /usr/bin/gjs-console (2336) desktop-icons-ng
+0 processes are in mixed mode.
+
+--- Parametry jądra
+$ sysctl kernel.kptr_restrict kernel.dmesg_restrict kernel.unprivileged_bpf_disabled kernel.yama.ptrace_scope kernel.sysrq fs.suid_dumpable net.ipv4.ip_forward net.ipv4.conf.all.rp_filter net.ipv4.conf.all.accept_redirects net.ipv4.conf.all.send_redirects net.ipv4.conf.all.accept_source_route net.ipv4.tcp_syncookies
+kernel.kptr_restrict = 1
+kernel.dmesg_restrict = 1
+kernel.unprivileged_bpf_disabled = 2
+kernel.yama.ptrace_scope = 1
+kernel.sysrq = 176
+fs.suid_dumpable = 0
+net.ipv4.ip_forward = 0
+net.ipv4.conf.all.rp_filter = 2
+net.ipv4.conf.all.accept_redirects = 0
+net.ipv4.conf.all.send_redirects = 1
+net.ipv4.conf.all.accept_source_route = 0
+net.ipv4.tcp_syncookies = 1
+
+
+######## USB ########
+
+--- Urządzenia USB
+$ lsusb
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 001 Device 002: ID 0bda:5411 Realtek Semiconductor Corp. RTS5411 Hub
+Bus 001 Device 003: ID 0bda:5415 Realtek Semiconductor Corp. 2-Port USB 2.0 Hub
+Bus 001 Device 004: ID 8087:0aaa Intel Corp. Bluetooth 9460/9560 Jefferson Peak (JfP)
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 002 Device 002: ID 0bda:0411 Realtek Semiconductor Corp. Hub
+Bus 002 Device 003: ID 0bda:0415 Realtek Semiconductor Corp. 2-Port USB 3.0 Hub
+
+
+######## PLIKI I ZADANIA ########
+
+--- Pliki SUID/SGID
+$ find / -xdev ( -perm -4000 -o -perm -2000 ) -type f -printf %m %u %p\n
+6555 nx /etc/NX/nxserver
+4754 root /usr/lib/dbus-1.0/dbus-daemon-launch-helper
+4755 root /usr/lib/polkit-1/polkit-agent-helper-1
+4755 root /usr/lib/openssh/ssh-keysign
+6755 root /usr/lib/xorg/Xorg.wrap
+2755 root /usr/sbin/unix_chkpwd
+4754 root /usr/sbin/pppd
+2755 root /usr/sbin/pam_extrausers_chkpwd
+4744 root /usr/NX/scripts/restricted/nxsshhostcertrestore.sh
+4744 root /usr/NX/scripts/restricted/nxenableservices.sh
+4744 root /usr/NX/scripts/restricted/nxwtmpadd.sh
+4744 root /usr/NX/scripts/restricted/nxrouteinadd.sh
+4744 root /usr/NX/scripts/restricted/nxeglevent.sh
+4744 root /usr/NX/scripts/restricted/nxgroupadd.sh
+4744 root /usr/NX/scripts/restricted/nxenvironmentget.sh
+4744 root /usr/NX/scripts/restricted/nxamixer.sh
+4744 root /usr/NX/scripts/restricted/nxfwadd.sh
+4744 root /usr/NX/scripts/restricted/nxpasswd.sh
+4744 root /usr/NX/scripts/restricted/nxsshrestart.sh
+4744 root /usr/NX/scripts/restricted/nxvpnfwconfigadd.sh
+4744 root /usr/NX/scripts/restricted/nxvpnfwconfigdel.sh
+4744 root /usr/NX/scripts/restricted/nxlicense.sh
+4744 root /usr/NX/scripts/restricted/nxroutettdel.sh
+4744 root /usr/NX/scripts/restricted/nxloginctl.sh
+4744 root /usr/NX/scripts/restricted/nxdisableAvc.sh
+4744 root /usr/NX/scripts/restricted/nxquotaadd.sh
+4744 root /usr/NX/scripts/restricted/nxfwdel.sh
+4744 root /usr/NX/scripts/restricted/nxwebhostcertget.sh
+4744 root /usr/NX/scripts/restricted/nxkeyadd.sh
+4744 root /usr/NX/scripts/restricted/nxstandby.sh
+4744 root /usr/NX/scripts/restricted/nxrouteindel.sh
+4744 root /usr/NX/scripts/restricted/nxrouteoutadd.sh
+4744 root /usr/NX/scripts/restricted/nxrenice.sh
+4744 root /usr/NX/scripts/restricted/nxchown.sh
+4744 root /usr/NX/scripts/restricted/nxcookieget.sh
+4744 root /usr/NX/scripts/restricted/nxdbusmonitor.sh
+4744 root /usr/NX/scripts/restricted/nxuseradd.sh
+4744 root /usr/NX/scripts/restricted/nxcat.sh
+4744 root /usr/NX/scripts/restricted/nxclusterslave.sh
+4744 root /usr/NX/scripts/restricted/nxdisableservices.sh
+4744 root /usr/NX/scripts/restricted/nxfwget.sh
+4744 root /usr/NX/scripts/restricted/nxsetsshagent.sh
+4744 root /usr/NX/scripts/restricted/nxshutdown.sh
+4744 root /usr/NX/scripts/restricted/nxuserdel.sh
+4744 root /usr/NX/scripts/restricted/nxgfxcheck.sh
+4744 root /usr/NX/scripts/restricted/nxkill.sh
+4744 root /usr/NX/scripts/restricted/nxroutettadd.sh
+4744 root /usr/NX/scripts/restricted/nxsshhostcertset.sh
+4744 root /usr/NX/scripts/restricted/nxtruncate.sh
+4744 root /usr/NX/scripts/restricted/nxhost.sh
+4744 root /usr/NX/scripts/restricted/nxportandcookieget.sh
+4744 root /usr/NX/scripts/restricted/nxrestart.sh
+4744 root /usr/NX/scripts/restricted/nxhtdchown.sh
+4744 root /usr/NX/scripts/restricted/nxwtmpdel.sh
+4744 root /usr/NX/scripts/restricted/nxdebugcollect.sh
+4744 root /usr/NX/scripts/restricted/nxtmpperm.sh
+4744 root /usr/NX/scripts/restricted/nxtun.sh
+4744 root /usr/NX/scripts/restricted/nxcopy.sh
+4744 root /usr/NX/scripts/restricted/nxupdate.sh
+4744 root /usr/NX/scripts/restricted/nxlsof.sh
+4744 root /usr/NX/scripts/restricted/nxrouteoutdel.sh
+4744 root /usr/NX/scripts/restricted/nxclustermaster.sh
+4744 root /usr/NX/scripts/restricted/nxsshhostcertget.sh
+4744 root /usr/NX/scripts/restricted/nxusb.sh
+4755 root /usr/NX/scripts/env/forcelogout.sh
+4555 root /usr/NX/bin/nxexec
+4555 root /usr/NX/bin/nxfsm
+2755 root /usr/bin/crontab
+4755 root /usr/bin/fusermount3
+2755 root /usr/bin/ssh-agent
+4755 root /usr/bin/su
+4755 root /usr/bin/chfn
+4755 root /usr/bin/newgrp
+4755 root /usr/bin/chsh
+4755 root /usr/bin/gpasswd
+4755 root /usr/bin/sudo
+4755 root /usr/bin/umount
+2755 root /usr/bin/expiry
+4755 root /usr/bin/pkexec
+2755 root /usr/bin/chage
+4755 root /usr/bin/mount
+4755 root /usr/bin/passwd
+2755 root /usr/libexec/camel-lock-helper-1.2
+Pliki zapisywalne dla wszystkich: brak
+
+--- Cron systemowy
+$ bash -c cat /etc/crontab; ls -la /etc/cron.d /etc/cron.hourly /etc/cron.daily 2>/dev/null
+# /etc/crontab: system-wide crontab
+# Unlike any other crontab you don't have to run the `crontab'
+# command to install the new version when you edit this file
+# and files in /etc/cron.d. These files also have username fields,
+# that none of the other crontabs do.
+
+SHELL=/bin/sh
+# You can also override PATH, but by default, newer versions inherit it from the environment
+#PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Example of job definition:
+# .---------------- minute (0 - 59)
+# |  .------------- hour (0 - 23)
+# |  |  .---------- day of month (1 - 31)
+# |  |  |  .------- month (1 - 12) OR jan,feb,mar,apr ...
+# |  |  |  |  .---- day of week (0 - 6) (Sunday=0 or 7) OR sun,mon,tue,wed,thu,fri,sat
+# |  |  |  |  |
+# *  *  *  *  * user-name command to be executed
+17 *	* * *	root	cd / && run-parts --report /etc/cron.hourly
+25 6	* * *	root	test -x /usr/sbin/anacron || { cd / && run-parts --report /etc/cron.daily; }
+47 6	* * 7	root	test -x /usr/sbin/anacron || { cd / && run-parts --report /etc/cron.weekly; }
+52 6	1 * *	root	test -x /usr/sbin/anacron || { cd / && run-parts --report /etc/cron.monthly; }
+#
+/etc/cron.d:
+total 32
+drwxr-xr-x   2 root root  4096 Feb 15  2025 .
+drwxr-xr-x 147 root root 12288 Dec 14 10:13 ..
+-rw-r--r--   1 root root   102 Mar 31  2024 .placeholder
+-rw-r--r--   1 root root   219 Nov 17  2023 anacron
+-rw-r--r--   1 root root   201 Apr  8  2024 e2scrub_all
+-rw-r--r--   1 root root   396 Jan  9  2024 sysstat
+
+/etc/cron.daily:
+total 48
+drwxr-xr-x   2 root root  4096 Nov 10 12:01 .
+drwxr-xr-x 147 root root 12288 Dec 14 10:13 ..
+-rw-r--r--   1 root root   102 Mar 31  2024 .placeholder
+-rwxr-xr-x   1 root root   311 Sep 25  2023 0anacron
+-rwxr-xr-x   1 root root   376 Oct 26  2024 apport
+-rwxr-xr-x   1 root root  1478 Mar 22  2024 apt-compat
+-rwxr-xr-x   1 root root   123 Feb  5  2024 dpkg
+-rwxr-xr-x   1 root root   377 Apr  8  2024 logrotate
+-rwxr-xr-x   1 root root  1395 Mar 29  2024 man-db
+-rwxr-xr-x   1 root root   518 Jan  9  2024 sysstat
+
+/etc/cron.hourly:
+total 20
+drwxr-xr-x   2 root root  4096 Feb 15  2025 .
+drwxr-xr-x 147 root root 12288 Dec 14 10:13 ..
+-rw-r--r--   1 root root   102 Mar 31  2024 .placeholder
+
+--- Crony użytkowników
+$ bash -c for f in /var/spool/cron/crontabs/*; do [[ -f $f ]] && { echo "== $f"; grep -v "^#" "$f"; }; done
+
+--- rc.local
+$ bash -c cat /etc/rc.local 2>/dev/null || echo brak
+brak
+
+--- Autostart graficzny
+$ bash -c ls -la /etc/xdg/autostart /home/*/.config/autostart 2>/dev/null
+/etc/xdg/autostart:
+total 164
+drwxr-xr-x 2 root root  4096 Dec  4 10:44 .
+drwxr-xr-x 6 root root  4096 Feb 15  2025 ..
+-rw-r--r-- 1 root root   193 Apr  8  2024 at-spi-dbus-bus.desktop
+-rw-r--r-- 1 root root   227 Apr  8  2024 geoclue-demo-agent.desktop
+-rw-r--r-- 1 root root   357 Aug 12  2024 gnome-initial-setup-copy-worker.desktop
+-rw-r--r-- 1 root root   454 Aug 12  2024 gnome-initial-setup-first-login.desktop
+-rw-r--r-- 1 root root   349 Mar 31  2024 gnome-keyring-pkcs11.desktop
+-rw-r--r-- 1 root root   342 Mar 31  2024 gnome-keyring-secrets.desktop
+-rw-r--r-- 1 root root   309 Mar 31  2024 gnome-keyring-ssh.desktop
+-rw-r--r-- 1 root root   165 Jul 20  2023 im-launch.desktop
+-rw-r--r-- 1 root root   255 Mar 31  2024 nm-applet.desktop
+-rw-r--r-- 1 root root   301 Apr  3  2024 orca-autostart.desktop
+-rw-r--r-- 1 root root   343 Jun 28  2024 org.gnome.Evolution-alarm-notify.desktop
+-rw-r--r-- 1 root root   299 Apr 18  2024 org.gnome.SettingsDaemon.A11ySettings.desktop
+-rw-r--r-- 1 root root   294 Apr 18  2024 org.gnome.SettingsDaemon.Color.desktop
+-rw-r--r-- 1 root root   292 Apr 18  2024 org.gnome.SettingsDaemon.Datetime.desktop
+-rw-r--r-- 1 root root   246 Mar 31  2024 org.gnome.SettingsDaemon.DiskUtilityNotify.desktop
+-rw-r--r-- 1 root root   314 Apr 18  2024 org.gnome.SettingsDaemon.Housekeeping.desktop
+-rw-r--r-- 1 root root   303 Apr 18  2024 org.gnome.SettingsDaemon.Keyboard.desktop
+-rw-r--r-- 1 root root   301 Apr 18  2024 org.gnome.SettingsDaemon.MediaKeys.desktop
+-rw-r--r-- 1 root root   294 Apr 18  2024 org.gnome.SettingsDaemon.Power.desktop
+-rw-r--r-- 1 root root   313 Apr 18  2024 org.gnome.SettingsDaemon.PrintNotifications.desktop
+-rw-r--r-- 1 root root   293 Apr 18  2024 org.gnome.SettingsDaemon.Rfkill.desktop
+-rw-r--r-- 1 root root   313 Apr 18  2024 org.gnome.SettingsDaemon.ScreensaverProxy.desktop
+-rw-r--r-- 1 root root   292 Apr 18  2024 org.gnome.SettingsDaemon.Sharing.desktop
+-rw-r--r-- 1 root root   291 Apr 18  2024 org.gnome.SettingsDaemon.Smartcard.desktop
+-rw-r--r-- 1 root root   298 Apr 18  2024 org.gnome.SettingsDaemon.Sound.desktop
+-rw-r--r-- 1 root root   301 Apr 18  2024 org.gnome.SettingsDaemon.UsbProtection.desktop
+-rw-r--r-- 1 root root   298 Apr 18  2024 org.gnome.SettingsDaemon.Wacom.desktop
+-rw-r--r-- 1 root root   289 Apr 18  2024 org.gnome.SettingsDaemon.Wwan.desktop
+-rw-r--r-- 1 root root   291 Apr 18  2024 org.gnome.SettingsDaemon.XSettings.desktop
+-rw-r--r-- 1 root root   228 Sep 18  2025 snap-userd-autostart.desktop
+-rw-r--r-- 1 root root   191 Apr  7  2024 spice-vdagent.desktop
+-rw-r--r-- 1 root root   405 Mar 31  2024 tracker-miner-fs-3.desktop
+-rw-r--r-- 1 root root  4057 Apr  8  2024 ubuntu-advantage-notification.desktop
+-rw-r--r-- 1 root root   153 Apr  8  2024 ubuntu-report-on-upgrade.desktop
+-rw-r--r-- 1 root root 11025 Apr  8  2024 update-notifier.desktop
+-rw-r--r-- 1 root root   303 Mar 31  2024 user-dirs-update-gtk.desktop
+-rw-r--r-- 1 root root   250 Apr  8  2024 xdg-user-dirs.desktop
+
+/home/kw4/.config/autostart:
+total 40
+drwxrwxr-x  2 kw4 kw4 4096 Nov 10 12:28 .
+drwx------ 18 kw4 kw4 4096 Aug 21 10:47 ..
+-rw-r--r--  1 kw4 kw4  110 Nov 10 12:28 gnome-initial-setup-copy-worker.desktop
+-rw-r--r--  1 kw4 kw4  110 Nov 10 12:28 gnome-initial-setup-first-login.desktop
+-rw-r--r--  1 kw4 kw4  110 Nov 10 12:28 org.gnome.Evolution-alarm-notify.desktop
+-rw-r--r--  1 kw4 kw4  110 Nov 10 12:28 org.gnome.SettingsDaemon.PrintNotifications.desktop
+-rw-r--r--  1 kw4 kw4  110 Nov 10 12:28 ubuntu-report-on-upgrade.desktop
+-rw-r--r--  1 kw4 kw4  110 Nov 10 12:28 update-notifier.desktop
+-rw-r--r--  1 kw4 kw4  110 Nov 10 12:28 user-dirs-update-gtk.desktop
+-rw-r--r--  1 kw4 kw4  151 Oct 27 11:40 vending_machine.desktop
+
+--- Własne usługi systemd
+$ bash -c ls -la /etc/systemd/system/*.service 2>/dev/null
+lrwxrwxrwx 1 root root   9 Nov 10 12:28 /etc/systemd/system/apport-autoreport.service -> /dev/null
+lrwxrwxrwx 1 root root   9 Nov 10 12:28 /etc/systemd/system/apport.service -> /dev/null
+lrwxrwxrwx 1 root root  46 Feb 15  2025 /etc/systemd/system/dbus-fi.w1.wpa_supplicant1.service -> /usr/lib/systemd/system/wpa_supplicant.service
+lrwxrwxrwx 1 root root  44 Feb 15  2025 /etc/systemd/system/dbus-org.freedesktop.ModemManager1.service -> /usr/lib/systemd/system/ModemManager.service
+lrwxrwxrwx 1 root root  57 Feb 15  2025 /etc/systemd/system/dbus-org.freedesktop.nm-dispatcher.service -> /usr/lib/systemd/system/NetworkManager-dispatcher.service
+lrwxrwxrwx 1 root root  44 Feb 15  2025 /etc/systemd/system/dbus-org.freedesktop.oom1.service -> /usr/lib/systemd/system/systemd-oomd.service
+lrwxrwxrwx 1 root root  48 Feb 15  2025 /etc/systemd/system/dbus-org.freedesktop.resolve1.service -> /usr/lib/systemd/system/systemd-resolved.service
+lrwxrwxrwx 1 root root  40 Aug 21  2025 /etc/systemd/system/dbus-org.freedesktop.thermald.service -> /usr/lib/systemd/system/thermald.service
+lrwxrwxrwx 1 root root  49 Feb 15  2025 /etc/systemd/system/dbus-org.freedesktop.timesync1.service -> /usr/lib/systemd/system/systemd-timesyncd.service
+lrwxrwxrwx 1 root root  32 Dec  4 10:45 /etc/systemd/system/display-manager.service -> /lib/systemd/system/gdm3.service
+-rw-r--r-- 1 root root 471 Nov 10 12:07 /etc/systemd/system/flormatic-display-guard.service
+-rw-r--r-- 1 root root 537 May 26  2026 /etc/systemd/system/snap.mesa-2404.component-monitor.service
+lrwxrwxrwx 1 root root  39 Feb 15  2025 /etc/systemd/system/syslog.service -> /usr/lib/systemd/system/rsyslog.service
+-rw-r--r-- 1 root root 587 Nov 10 12:07 /etc/systemd/system/vending-app.service
+lrwxrwxrwx 1 root root   9 Nov 10 12:28 /etc/systemd/system/whoopsie.service -> /dev/null
+
+--- Zrzuty pamięci
+$ bash -c ulimit -c; cat /proc/sys/kernel/core_pattern
+0
+core
+
+
+######## LOGI ########
+
+--- Ustawienia journald
+$ bash -c grep -hv "^#" /etc/systemd/journald.conf /etc/systemd/journald.conf.d/*.conf 2>/dev/null | grep -v "^\s*$\|^\[" ; journalctl --disk-usage
+Archived and active journals take up 36.0M in the file system.
+
+--- Błędy z ostatnich 24 h
+$ journalctl -p err --since 24 hours ago --no-pager -q
+Dec 14 09:38:03 kw4-Wyse-5070-Thin-Client sudo[5875]: pam_unix(sudo:auth): conversation failed
+Dec 14 09:38:03 kw4-Wyse-5070-Thin-Client sudo[5875]: pam_unix(sudo:auth): auth could not identify password for [kw4]
+Dec 14 09:38:06 kw4-Wyse-5070-Thin-Client sudo[5914]: pam_unix(sudo:auth): conversation failed
+Dec 14 09:38:06 kw4-Wyse-5070-Thin-Client sudo[5914]: pam_unix(sudo:auth): auth could not identify password for [kw4]
+Dec 14 09:44:03 kw4-Wyse-5070-Thin-Client kernel: x86/cpu: SGX disabled or unsupported by BIOS.
+Dec 14 09:44:06 kw4-Wyse-5070-Thin-Client thermald[688]: Thermal DTS or hwmon: No Zones present Need to configure manually
+Dec 14 09:44:06 kw4-Wyse-5070-Thin-Client systemd[1]: Failed to start grub-common.service - Record successful boot for GRUB.
+Dec 14 09:44:06 kw4-Wyse-5070-Thin-Client systemd[1]: Failed to start grub-initrd-fallback.service - GRUB failed boot detection.
+Dec 14 09:44:09 kw4-Wyse-5070-Thin-Client bluetoothd[860]: profiles/sap/server.c:sap_server_register() Sap driver initialization failed.
+Dec 14 09:44:09 kw4-Wyse-5070-Thin-Client bluetoothd[860]: sap-server: Operation not permitted (1)
+Dec 14 09:44:09 kw4-Wyse-5070-Thin-Client systemd[1]: Failed to start snapd.service - Snap Daemon.
+Dec 14 09:44:10 kw4-Wyse-5070-Thin-Client gdm-autologin][1253]: gkr-pam: couldn't unlock the login keyring.
+Dec 14 09:44:10 kw4-Wyse-5070-Thin-Client gdm3[1245]: Gdm: on_display_added: assertion 'GDM_IS_REMOTE_DISPLAY (display)' failed
+Dec 14 09:44:10 kw4-Wyse-5070-Thin-Client gdm3[1245]: Gdm: on_display_removed: assertion 'GDM_IS_REMOTE_DISPLAY (display)' failed
+Dec 14 09:44:11 kw4-Wyse-5070-Thin-Client systemd[1]: Failed to start snapd.failure.service - Failure handling of the snapd snap.
+Dec 14 09:44:13 kw4-Wyse-5070-Thin-Client systemd[1263]: Failed to start app-gnome-gnome\x2dkeyring\x2dpkcs11-1552.scope - Application launched by gnome-session-binary.
+
+
+######## WNIOSKI ########
+[WYSOKIE] Dysk NIE jest zaszyfrowany. Kradzież komputera z automatu = dostęp do haseł VPN i danych.
+[WYSOKIE] 134 pakietów z poprawkami bezpieczeństwa czeka na instalację.
+[WYSOKIE] Autologowane konto 'kw4' ma uprawnienia sudo: kto dostanie się do ekranu/klawiatury, ma administratora.
+[WYSOKIE] Brak fail2ban przy logowaniu SSH hasłem: nic nie blokuje zgadywania haseł.
+[WYSOKIE] Pliki VPN czytelne dla wszystkich użytkowników (hasło VPN może wyciec): /etc/openvpn/update-resolv-conf
+[ŚREDNIE] Secure Boot wyłączony lub nieobsługiwany.
+[ŚREDNIE] Port udp/50379 (avahi-daemon) nasłuchuje na WSZYSTKICH interfejsach.
+[ŚREDNIE] Port udp/4012 (nxd) nasłuchuje na WSZYSTKICH interfejsach.
+[ŚREDNIE] Port udp/44939 (avahi-daemon) nasłuchuje na WSZYSTKICH interfejsach.
+[ŚREDNIE] Port udp/4012 (nxd) nasłuchuje na WSZYSTKICH interfejsach.
+[ŚREDNIE] Port tcp/2254 (sshd) nasłuchuje na WSZYSTKICH interfejsach.
+[ŚREDNIE] Port tcp/4012 (nxd) nasłuchuje na WSZYSTKICH interfejsach.
+[ŚREDNIE] Port tcp/2254 (sshd) nasłuchuje na WSZYSTKICH interfejsach.
+[ŚREDNIE] Port tcp/4012 (nxd) nasłuchuje na WSZYSTKICH interfejsach.
+[ŚREDNIE] Zainstalowane narzędzia zdalnego dostępu: gnome-remote-desktop. Usuń, jeśli nieużywane.
+[ŚREDNIE] SSH: logowanie hasłem włączone (planowane na teraz). Konieczne: fail2ban, ograniczenie SSH do VPN, AllowUsers, unikalne silne hasło na każdym automacie; docelowo klucze.
+[ŚREDNIE] SSH: brak AllowUsers/AllowGroups: zalogować może się każde konto z hasłem (także konto kiosku).
+[ŚREDNIE] SSH nasłuchuje na wszystkich interfejsach (także sieci komórkowej). Ogranicz firewallem do interfejsu VPN.
+[NISKIE]  6 jednostek systemd w stanie błędu (sprawdź, czy to nie np. firewall lub fail2ban).
+[NISKIE]  Działa usługa 'avahi-daemon': wyłącz, jeśli automat jej nie potrzebuje.
+[NISKIE]  Działa usługa 'cups': wyłącz, jeśli automat jej nie potrzebuje.
+[NISKIE]  SSH: MaxAuthTries = 6 (zalecane 3).
+[NISKIE]  SSH: LoginGraceTime = 120 s (zalecane 20-30).
+[NISKIE]  SSH: X11Forwarding włączony (zalecane: no).
+[NISKIE]  SSH: AllowTcpForwarding = yes: przejęte konto może tunelować ruch dalej (zalecane: no).
+[NISKIE]  SSH: AllowAgentForwarding włączony (zalecane: no).
+[NISKIE]  SSH: 11 nieudanych prób logowania w 7 dni (sprawdź adresy powyżej).
+[NISKIE]  PAM dopuszcza puste hasła (nullok w common-auth).
+[NISKIE]  Brak auditd (brak dziennika zmian w plikach systemowych).
+[NISKIE]  Włączone klawisze SysRq (kernel.sysrq=176): fizyczna klawiatura może np. zrestartować system.
+[NISKIE]  Ctrl+Alt+Del restartuje system (klawiatura podpięta do automatu).
+[NISKIE]  Brak blokady USB (USBGuard / usb-storage): podłączony pendrive lub „fałszywa klawiatura” zadziała.
+[OK]      Automatyczne aktualizacje bezpieczeństwa włączone.
+[OK]      Firewall aktywny.
+[OK]      SSH: logowanie na roota zablokowane.
+[OK]      Hasło roota zablokowane.
+[OK]      AppArmor włączony.
+
+Raport zapisany: /home/kw4/wiktor/audyt-kw4-Wyse-5070-Thin-Client-20261214-1101.txt
+Zawiera adresy IP i nazwy kont: przekazuj go tylko zaufanym osobom.

@@ -1,0 +1,24 @@
+# Kwiatomat: klucze publiczne SSH, które mogą logować się na konto kw4.
+# Skrypt 06-ssh-klucze.sh instaluje ten plik jako /etc/ssh/authorized_keys/kw4 (właściciel root).
+#
+# Zasady:
+#  - jedna linia = jeden klucz PUBLICZNY (plik *.pub), nigdy klucz prywatny,
+#  - każdy admin ma WŁASNY klucz; na końcu linii jego imię i nazwisko (po tym widać w logach, kto się logował),
+#  - dokładnie jeden klucz awaryjny: w komentarzu słowo AWARYJNY; plik prywatny tylko w sejfie/menedżerze haseł,
+#  - linie zaczynające się od # i puste linie są pomijane.
+#
+# Klucz generuje każdy admin u siebie (z hasłem do klucza):
+#   ssh-keygen -t ed25519 -C "jan.kowalski"
+# i przysyła TYLKO plik ~/.ssh/id_ed25519.pub.
+#
+# Sprawdzenie pliku bez wprowadzania zmian (działa też na laptopie, bez root):
+#   ./06-ssh-klucze.sh --sprawdz
+#
+# Przykład (usuń # i wklej prawdziwe klucze):
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPGcRyX8iW5AbWhgZHYxCgOVNOls5bNpd/nMKOIxdxMA wiktorpeczar@flormatic.pl
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMWYbJTmxWSyZHemk4x9R8vub0jSEBnyCOUOTvUHO0PM karolzieminski@flormatic.pl
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKiV0OhNViyrBAkwSp3uaoLY8CO4ys6diRb/uyMwUONa dawidzieminski@flormatic.pl
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ2kSvDecf+eI16MUBeI2wVgimR14EP5/R3SZULePQb5 krystianklimek@flormatic.pl
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHj7W0dElvs724p58WPi0MQMgtYccwlvl1M/mR+6k381 AWARYJNY-sejf
+# ssh-ed2... Klucz Janek
+

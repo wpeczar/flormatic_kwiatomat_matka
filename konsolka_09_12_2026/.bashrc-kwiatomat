@@ -1,0 +1,358 @@
+# ~/.bashrc: executed by bash(1) for non-login shells.
+# see /usr/share/doc/bash/examples/startup-files (in the package bash-doc)
+# for examples
+
+# If not running interactively, don't do anything
+case $- in
+    *i*) ;;
+      *) return;;
+esac
+
+# don't put duplicate lines or lines starting with space in the history.
+# See bash(1) for more options
+HISTCONTROL=ignoreboth
+
+# append to the history file, don't overwrite it
+shopt -s histappend
+
+# for setting history length see HISTSIZE and HISTFILESIZE in bash(1)
+HISTSIZE=1000
+HISTFILESIZE=2000
+
+# check the window size after each command and, if necessary,
+# update the values of LINES and COLUMNS.
+shopt -s checkwinsize
+
+# If set, the pattern "**" used in a pathname expansion context will
+# match all files and zero or more directories and subdirectories.
+#shopt -s globstar
+
+# make less more friendly for non-text input files, see lesspipe(1)
+[ -x /usr/bin/lesspipe ] && eval "$(SHELL=/bin/sh lesspipe)"
+
+# set variable identifying the chroot you work in (used in the prompt below)
+if [ -z "${debian_chroot:-}" ] && [ -r /etc/debian_chroot ]; then
+    debian_chroot=$(cat /etc/debian_chroot)
+fi
+
+# set a fancy prompt (non-color, unless we know we "want" color)
+case "$TERM" in
+    xterm-color|*-256color) color_prompt=yes;;
+esac
+
+# uncomment for a colored prompt, if the terminal has the capability; turned
+# off by default to not distract the user: the focus in a terminal window
+# should be on the output of commands, not on the prompt
+#force_color_prompt=yes
+
+if [ -n "$force_color_prompt" ]; then
+    if [ -x /usr/bin/tput ] && tput setaf 1 >&/dev/null; then
+	# We have color support; assume it's compliant with Ecma-48
+	# (ISO/IEC-6429). (Lack of such support is extremely rare, and such
+	# a case would tend to support setf rather than setaf.)
+	color_prompt=yes
+    else
+	color_prompt=
+    fi
+fi
+
+if [ "$color_prompt" = yes ]; then
+    PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
+else
+    PS1='${debian_chroot:+($debian_chroot)}\u@\h:\w\$ '
+fi
+unset color_prompt force_color_prompt
+
+# If this is an xterm set the title to user@host:dir
+case "$TERM" in
+xterm*|rxvt*)
+    PS1="\[\e]0;${debian_chroot:+($debian_chroot)}\u@\h: \w\a\]$PS1"
+    ;;
+*)
+    ;;
+esac
+
+# enable color support of ls and also add handy aliases
+if [ -x /usr/bin/dircolors ]; then
+    test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
+    alias ls='ls --color=auto'
+    #alias dir='dir --color=auto'
+    #alias vdir='vdir --color=auto'
+
+    alias grep='grep --color=auto'
+    alias fgrep='fgrep --color=auto'
+    alias egrep='egrep --color=auto'
+fi
+
+# colored GCC warnings and errors
+#export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01'
+
+# some more ls aliases
+alias ll='ls -alF'
+alias la='ls -A'
+alias l='ls -CF'
+
+# Add an "alert" alias for long running commands.  Use like so:
+#   sleep 10; alert
+alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" "$(history|tail -n1|sed -e '\''s/^\s*[0-9]\+\s*//;s/[;&|]\s*alert$//'\'')"'
+
+# Alias definitions.
+# You may want to put all your additions into a separate file like
+# ~/.bash_aliases, instead of adding them here directly.
+# See /usr/share/doc/bash-doc/examples in the bash-doc package.
+
+if [ -f ~/.bash_aliases ]; then
+    . ~/.bash_aliases
+fi
+
+# enable programmable completion features (you don't need to enable
+# this, if it's already enabled in /etc/bash.bashrc and /etc/profile
+# sources /etc/bash.bashrc).
+if ! shopt -oq posix; then
+  if [ -f /usr/share/bash-completion/bash_completion ]; then
+    . /usr/share/bash-completion/bash_completion
+  elif [ -f /etc/bash_completion ]; then
+    . /etc/bash_completion
+  fi
+fi
+
+
+# Obsługa osuszania przez gniazdo lokalnie działającej aplikacji.
+kw_menu_osuszanie_cli() {
+    local katalog gniazdo uid_aplikacji runtime
+
+    katalog=/opt/flormatic-standalone/current
+    gniazdo=/run/vending/osuszanie.sock
+    if [[ ! -S "$gniazdo" ]]; then
+        runtime=${XDG_RUNTIME_DIR:-/run/user/$EUID}
+        gniazdo="$runtime/kwiatomat-test/osuszanie.sock"
+        katalog=$(systemctl --user show -p WorkingDirectory --value kwiatomat-test.service 2>/dev/null)
+    fi
+    if [[ -z "$katalog" || ! -r "$katalog/osuszanie_ssh.py" || ! -S "$gniazdo" ]]; then
+        printf '%s\n' 'Aplikacja Kwiatomatu z obsługą osuszania jest niedostępna.' >&2
+        return 1
+    fi
+
+    uid_aplikacji=$(stat -c '%u' -- "$gniazdo") || return
+    if [[ "$uid_aplikacji" == "$EUID" ]]; then
+        python3 "$katalog/osuszanie_ssh.py" --gniazdo "$gniazdo" "$@"
+    else
+        sudo -u "#$uid_aplikacji" -- python3 "$katalog/osuszanie_ssh.py" --gniazdo "$gniazdo" "$@"
+    fi
+}
+
+# Interfejs CLI może zwrócić odrzuconą operację jako JSON z kodem wyjścia 0.
+kw_menu_osuszanie_wynik() {
+    python3 -c '
+import json, sys
+
+try:
+    result = json.load(sys.stdin)
+except (ValueError, OSError):
+    sys.exit("Nie udało się odczytać odpowiedzi aplikacji.")
+if not isinstance(result, dict):
+    sys.exit("Aplikacja zwróciła nieprawidłową odpowiedź.")
+if result.get("komunikat"):
+    print(result["komunikat"])
+for error in result.get("bledy") or []:
+    print(error, file=sys.stderr)
+sys.exit(0 if result.get("ok") is True else 1)
+'
+}
+
+kw_menu_osuszanie_edytuj() {
+    local plik wynik suma
+    local -a edytor
+    read -r -a edytor <<< "${VISUAL:-${EDITOR:-nano}}"
+    if ! command -v "${edytor[0]}" >/dev/null 2>&1; then
+        printf 'Edytor %s jest niedostępny.\n' "${edytor[0]}" >&2
+        return 1
+    fi
+
+    plik=$(mktemp "$HOME/.osuszanie-XXXXXX") || return
+    if ! kw_menu_osuszanie_cli konfiguracja pokaz > "$plik" ||
+       ! python3 -c 'import json, sys; cfg = json.load(sys.stdin); sys.exit(0 if isinstance(cfg, dict) and isinstance(cfg.get("harmonogram"), dict) else 1)' < "$plik"; then
+        rm -f -- "$plik"
+        return 1
+    fi
+    suma=$(sha256sum < "$plik") || return
+    if ! "${edytor[@]}" "$plik"; then
+        printf 'Kopia robocza została w %s\n' "$plik"
+        return 1
+    fi
+    if [[ $(sha256sum < "$plik") == "$suma" ]]; then
+        rm -f -- "$plik"
+        printf '%s\n' 'Konfiguracja bez zmian.'
+        return 0
+    fi
+
+    if ! wynik=$(kw_menu_osuszanie_cli --json konfiguracja sprawdz /dev/stdin < "$plik") ||
+       ! kw_menu_osuszanie_wynik <<< "$wynik"; then
+        printf 'Konfiguracja odrzucona. Kopia robocza została w %s\n' "$plik"
+        return 1
+    fi
+    if ! wynik=$(kw_menu_osuszanie_cli --json konfiguracja importuj /dev/stdin < "$plik") ||
+       ! kw_menu_osuszanie_wynik <<< "$wynik"; then
+        printf 'Zapis konfiguracji nieudany. Kopia robocza została w %s\n' "$plik"
+        return 1
+    fi
+
+    rm -f -- "$plik"
+    printf '%s\n' 'Konfiguracja osuszania zapisana.'
+}
+
+kw_menu_osuszania() {
+    local wybor
+    while true; do
+        clear
+        printf '%s\n' \
+            '==========================================' \
+            '               OSUSZANIE' \
+            '==========================================' \
+            ' 1) Pokaż harmonogram' \
+            ' 2) Włącz harmonogram' \
+            ' 3) Wyłącz harmonogram' \
+            ' 4) Start osuszania (domyślne tury)' \
+            ' 5) Pokaż kolejkę' \
+            ' 6) Zatrzymaj aktywną turę' \
+            ' 7) Zatrzymaj osuszanie i wyczyść kolejkę' \
+            ' 8) Pokaż konfigurację' \
+            ' 9) Edytuj konfigurację' \
+            '10) Pokaż status modułów, fazę i harmonogram' \
+            '11) Podgląd na żywo co 3 s (Ctrl+C kończy)' \
+            '12) Sprawdź skonfigurowane moduły CAREL' \
+            '13) Sprawdź wszystkie adresy CAREL 20–23' \
+            '14) Pokaż ostatnie 60 zdarzeń' \
+            '15) Odczytaj rzeczywiste nastawy CAREL' \
+            ' 0) Wróć do menu głównego' \
+            '=========================================='
+        read -r -p 'Wybierz opcję [0–15]: ' wybor || return 0
+        case "$wybor" in
+            1) kw_menu_osuszanie_cli harmonogram pokaz ;;
+            2) kw_menu_osuszanie_cli harmonogram wlacz ;;
+            3) kw_menu_osuszanie_cli harmonogram wylacz ;;
+            4) kw_menu_osuszanie_cli start ;;
+            5) kw_menu_osuszanie_cli kolejka ;;
+            6) kw_menu_osuszanie_cli stop ;;
+            7) kw_menu_osuszanie_cli stop --wszystko ;;
+            8) kw_menu_osuszanie_cli konfiguracja pokaz ;;
+            9) kw_menu_osuszanie_edytuj ;;
+            10) kw_menu_osuszanie_cli status ;;
+            11) kw_menu_osuszanie_cli podglad 3 ;;
+            12) kw_menu_osuszanie_cli moduly ;;
+            13) kw_menu_osuszanie_cli moduly --wszystkie ;;
+            14) kw_menu_osuszanie_cli zdarzenia 60 ;;
+            15) kw_menu_osuszanie_cli weryfikuj ;;
+            0) return 0 ;;
+            *) printf '%s\n' 'Niepoprawny wybór!' ;;
+        esac
+        printf '\n'
+        read -r -p 'Naciśnij Enter, aby wrócić... ' || return 0
+    done
+}
+
+kw_menu_wyczysc_kosz_i_historie() {
+    if gio trash --empty; then
+        printf '%s\n' 'Kosz opróżniony.'
+    else
+        printf '%s\n' 'Nie udało się opróżnić kosza.' >&2
+    fi
+
+    if history -c && history -w; then
+        printf '%s\n' 'Historia poleceń Bash wyczyszczona.'
+    else
+        printf '%s\n' 'Nie udało się wyczyścić historii poleceń Bash.' >&2
+    fi
+}
+
+kw_menu_kopia_logow() {
+    local kopia
+    kopia="/home/kw4/logi-kwiatomatu-$(date +%Y%m%d-%H%M%S)"
+    if [[ -e "$kopia" || -L "$kopia" ]]; then
+        printf 'Kopia już istnieje: %s\n' "$kopia" >&2
+        return 1
+    fi
+    sudo cp -a -- /var/log/vending "$kopia" &&
+        sudo chown -R kw4:kw4 -- "$kopia" &&
+        printf 'Kopia logów: %s\n' "$kopia"
+}
+
+# Naprawa po sklonowaniu dysku (uszkodzony /boot/grub/grubenv). Skrypt nie zadaje pytań
+# i nie zmienia poprawnego pliku, więc można go uruchomić także na automacie bez błędów.
+kw_menu_po_klonowaniu() {
+    local skrypt=/home/kw4/scripts/07-po-klonowaniu.sh
+    if [[ ! -r "$skrypt" ]]; then
+        printf 'Brak skryptu: %s\n' "$skrypt" >&2
+        return 1
+    fi
+    if sudo bash -- "$skrypt"; then
+        printf '\n%s\n' 'Po naprawie zrestartuj komputer (opcja 3 w menu).'
+    else
+        printf '\n%s\n' 'Skrypt zakończył się błędem: sprawdź komunikaty powyżej.' >&2
+        return 1
+    fi
+}
+
+if [[ -n "${SSH_CONNECTION:-}" && -t 0 && -t 1 ]]; then
+    while true; do
+        clear
+        echo "=========================================="
+        echo "   CENTRUM DOWODZENIA UBUNTU - SSH MENU   "
+        echo "=========================================="
+        echo " 1) Monitoruj system (Glances)"
+        echo " 2) Zobacz czyste temperatury (Sensors)"
+        echo " 3) Restartuj komputer (Sudo Reboot)"
+        echo " 4) Wyjdź do zwykłej konsoli Linux"
+        echo " 5) Osuszanie"
+        echo " 6) Wyczyść kosz i historię poleceń"
+        echo " 7) Zrób kopię logów Kwiatomatu"
+        echo " 8) Zmień klucz API"
+        echo " 9) Wyczyść błędy po sklonowaniu"
+        echo "=========================================="
+        read -r -p "Wybierz opcję [1-9]: " opcja || break
+
+        case $opcja in
+            1) 
+                glances 
+                ;;
+            2) 
+                sensors
+                echo ""
+                read -p "Naciśnij Enter, aby wrócić..." 
+                ;;
+            3) 
+                read -p "Czy na pewno zrestartować system? (y/n): " potwierdzenie
+                if [ "$potwierdzenie" = "y" ] || [ "$potwierdzenie" = "Y" ]; then
+                    sudo reboot
+                fi
+                ;;
+            4) 
+                clear
+                break 
+                ;;
+            5)
+                kw_menu_osuszania
+                ;;
+            6)
+                kw_menu_wyczysc_kosz_i_historie
+                read -r -p "Naciśnij Enter, aby wrócić... " || break
+                ;;
+            7)
+                kw_menu_kopia_logow
+                read -r -p "Naciśnij Enter, aby wrócić... " || break
+                ;;
+            8)
+                sudo nano /var/lib/vending/API.txt
+                read -r -p "Naciśnij Enter, aby wrócić... " || break
+                ;;
+            9)
+                kw_menu_po_klonowaniu
+                read -r -p "Naciśnij Enter, aby wrócić... " || break
+                ;;
+            *) 
+                echo "Niepoprawny wybór!"
+                sleep 1 
+                ;;
+        esac
+    done
+fi
