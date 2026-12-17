@@ -9,7 +9,7 @@ Numer w nazwie to kolejność użycia. Skrypty uruchamia się na kwiatomacie prz
 | [`04-aktualizacja-reczna.sh`](04-aktualizacja-reczna.sh) | Ręcznie, np. raz w miesiącu, najpierw na jednym automacie; najlepiej z NoMachine albo przy monitorze. | Bezpieczna ręczna aktualizacja Ubuntu: kopia konfiguracji i listy pakietów, symulacja, instalacja po potwierdzeniu, kontrola ustawień, restart. Z `--po-restarcie` sprawdza automat po restarcie. Zachowuje pliki konfiguracyjne, bez `autoremove` i bez snapów. Opis: [readme-zmiany-bezpieczenstwo.md](readme-zmiany-bezpieczenstwo.md), rozdział 8. |
 | [`05-ssh-klucze.sh`](05-ssh-klucze.sh) | Na matce przed klonowaniem; po zmianie kluczy także na działających automatach. | Logowanie SSH na `kw4` tylko kluczami adminów i kluczem awaryjnym z pliku `klucze/kw4`; wyłącza logowanie hasłem przez SSH. Z `--sprawdz` tylko sprawdza plik z kluczami (bez root). Opis niżej. |
 | [`06-przygotuj-do-klonowania.sh`](06-przygotuj-do-klonowania.sh) | Na matce, tuż przed klonowaniem dysku. | Sprzątanie: historia poleceń, `~/.cache`, `known_hosts`, cache apt, `/tmp`, `/var/tmp`, logi. Nic innego nie zmienia i nie wyłącza komputera. Opis niżej. |
-| [`07-po-klonowaniu.sh`](07-po-klonowaniu.sh) | Na każdym klonie, z `/home/kw4/scripts/` (też opcja 9 menu SSH). | Naprawia uszkodzony `/boot/grub/grubenv` (komunikat GRUB „błąd: błędny blok środowiska” przy starcie). Poprawnego pliku nie zmienia. Opis niżej. |
+| [`07-po-klonowaniu.sh`](07-po-klonowaniu.sh) | Na każdym klonie, z `/home/kw4/scripts/` (też opcja 9 menu SSH). | Naprawia uszkodzony `/boot/grub/grubenv` (komunikat GRUB „błąd: błędny blok środowiska” przy starcie; poprawnego pliku nie zmienia) i **zawsze** zakłada blokadę pendrive'ów (bez pytania, działa też po restarcie). Opis niżej. |
 | [`08-wdrozenie.sh`](08-wdrozenie.sh) | Na **laptopie**, przy wdrażaniu wersji (teraz K3.9) na automaty, które już pracują. | Przez SSH wgrywa skrypty do `/home/kw4/scripts/`, uruchamia 03 i 05 (z kontrolą logowania kluczem i automatycznym cofnięciem), podmienia menu SSH, zapisuje wersję w `/etc/kwiatomat/wersja`. Z `--sprawdz` tylko pokazuje stan automatów. Opis niżej. |
 
 Pozostałe pliki:
@@ -203,6 +203,20 @@ cd /home/kw4/scripts && chmod +x 07-po-klonowaniu.sh && sudo ./07-po-klonowaniu.
 ```
 Skrypt nie zadaje pytań. Poprawnego pliku nie zmienia. Uszkodzony zapisuje w `/root/kwiatomat-po-klonowaniu-<data>/`,
 tworzy nowy i ponownie uruchamia `grub-common` i `grub-initrd-fallback`. Potem `sudo reboot` i sprawdź, czy komunikat zniknął.
+
+**Blokada pendrive'ów.** Skrypt 07 zawsze, bez pytania, blokuje pendrive'y i dyski USB: zapisuje
+`/etc/modprobe.d/kwiatomat-usb-storage.conf` (ten sam plik co 03 z `USB_STORAGE_OFF=1`) i aktualizuje initramfs,
+żeby blokada działała od samego startu komputera, także z pendrive'em włożonym przy starcie. Jeśli żadna pamięć USB
+nie jest podłączona, blokada działa od razu; jeśli jest, zadziała po restarcie. Porty USB działają dalej: ekran dotykowy,
+klawiatura, RS-485/Modbus (FTDI) i klucz ESP32. Jeśli system startuje z dysku USB, skrypt blokady nie zakłada.
+Sprawdzenie po restarcie (pusty wynik = sterownik pendrive'ów nie jest załadowany):
+```bash
+lsmod | grep -E '^(usb_storage|uas) '
+```
+Cofnięcie:
+```bash
+sudo rm /etc/modprobe.d/kwiatomat-usb-storage.conf && sudo update-initramfs -u -k all && sudo reboot
+```
 
 Jeśli komunikat pojawia się na **każdym** klonie, obraz dysku najpewniej pochodzi sprzed naprawy na komputerze matce.
 Napraw plik na komputerze matce (skrypt 07 albo krok 11 skryptu 03) i zrób nowy obraz.

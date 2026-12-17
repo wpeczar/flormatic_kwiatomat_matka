@@ -7,7 +7,11 @@
 # między uruchomieniami, czy poprzedni start się udał. Przez to kończą się też błędem usługi
 # grub-common i grub-initrd-fallback.
 #
-# Uruchom na sklonowanym automacie jako root (bez pytań; poprawnego pliku nie zmienia):
+# Zakłada też blokadę pendrive'ów i dysków USB (zawsze, bez pytania). Porty USB działają dalej:
+# ekran dotykowy, klawiatura, RS-485/Modbus (FTDI) i klucz ESP32. Blokada działa w pełni po restarcie.
+# Cofnięcie: sudo rm /etc/modprobe.d/kwiatomat-usb-storage.conf && sudo update-initramfs -u -k all && sudo reboot
+#
+# Uruchom na sklonowanym automacie jako root (bez pytań; poprawnego pliku grubenv nie zmienia):
 #   sudo ./07-po-klonowaniu.sh
 # Potem zrestartuj komputer i sprawdź, czy komunikat zniknął.
 
@@ -30,7 +34,7 @@ ERR=0
 step "Kwiatomat: naprawa po klonowaniu ($(hostname))"
 
 # ----------------------------------------------------------------------------
-step "1/3 Sprawdzenie pliku $GE"
+step "1/4 Sprawdzenie pliku $GE"
 command -v grub-editenv >/dev/null || die "Brak programu grub-editenv (czy system używa GRUB?)."
 [[ -d /boot/grub ]] || die "Brak katalogu /boot/grub."
 
@@ -45,7 +49,7 @@ if [[ -f $GE && $(head -c 24 "$GE" 2>/dev/null | tr -d '\0') == "$HDR" && $(stat
   FIXED=0
 else
   # ------------------------------------------------------------------------
-  step "2/3 Odtworzenie pliku $GE"
+  step "2/4 Odtworzenie pliku $GE"
   install -d -m 0700 "$BK"
   [[ -f $GE ]] && cp -a "$GE" "$BK/grubenv.uszkodzony" && say "Kopia uszkodzonego pliku: $BK/grubenv.uszkodzony"
   rm -f "$GE"
@@ -59,7 +63,7 @@ else
 fi
 
 # ----------------------------------------------------------------------------
-step "3/3 Usługi GRUB (grub-common, grub-initrd-fallback)"
+step "3/4 Usługi GRUB (grub-common, grub-initrd-fallback)"
 for u in grub-common.service grub-initrd-fallback.service; do
   systemctl list-unit-files --no-legend "$u" 2>/dev/null | grep -q . || { say "$u: brak - pomijam."; continue; }
   if (( FIXED )) || [[ $(systemctl show -p Result --value "$u") != success ]]; then
@@ -76,11 +80,56 @@ done
 say "Zawartość grubenv: $(grub-editenv "$GE" list 2>/dev/null | tr '\n' ' ')"
 
 # ----------------------------------------------------------------------------
+step "4/4 Blokada pendrive'ów USB"
+USBCONF=/etc/modprobe.d/kwiatomat-usb-storage.conf
+USBTXT='# Kwiatomat: blokada pamięci USB (pendrive, dyski). Porty USB, HID i FTDI/RS-485 działają.
+install usb-storage /bin/false
+blacklist usb-storage
+install uas /bin/false
+blacklist uas'
+# Zabezpieczenie: jeśli system startuje z dysku USB, blokada uniemożliwiłaby start, więc jej nie zakładamy.
+ROOT_DISK="$(lsblk -no PKNAME "$(findmnt -no SOURCE /)" 2>/dev/null | head -n1)"
+if [[ -n $ROOT_DISK && $(lsblk -dno TRAN "/dev/$ROOT_DISK" 2>/dev/null) == usb ]]; then
+  warn "System startuje z dysku USB (/dev/$ROOT_DISK): blokady pendrive'ów NIE założono."
+  ERR=1
+else
+  USB_NEW=0
+  if [[ -f $USBCONF && $(cat "$USBCONF") == "$USBTXT" ]]; then
+    okm "Blokada już była założona ($USBCONF)."
+  else
+    printf '%s\n' "$USBTXT" > "$USBCONF"
+    USB_NEW=1
+    okm "Założono blokadę: $USBCONF"
+  fi
+  # Ten sam plik musi być w initramfs: inaczej pendrive włożony przy starcie załaduje sterownik, zanim system go zablokuje.
+  if command -v update-initramfs >/dev/null; then
+    if (( ! USB_NEW )) && lsinitramfs "/boot/initrd.img-$(uname -r)" 2>/dev/null | grep -q 'kwiatomat-usb-storage.conf$'; then
+      okm "Blokada jest już w initramfs."
+    else
+      say "Aktualizuję initramfs (to potrwa chwilę)..."
+      if update-initramfs -u -k all >/dev/null 2>&1; then
+        okm "Initramfs zaktualizowany: blokada działa od samego startu komputera."
+      else
+        warn "Nie udało się zaktualizować initramfs (sudo update-initramfs -u -k all)."; ERR=1
+      fi
+    fi
+  fi
+  # Jeśli nic z USB nie jest zamontowane, wyładuj sterowniki od razu (inaczej zadziała po odłączeniu albo restarcie).
+  modprobe -r uas usb_storage >/dev/null 2>&1 || true
+  if lsmod | grep -qE '^(usb_storage|uas) '; then
+    warn "Sterownik pendrive'ów jest jeszcze załadowany (pamięć USB podłączona?): blokada zadziała po restarcie."
+  else
+    okm "Pendrive'y i dyski USB zablokowane już teraz; po restarcie też."
+  fi
+  say "Ekran dotykowy, klawiatura, RS-485/Modbus (FTDI) i klucz ESP32 działają dalej."
+fi
+
+# ----------------------------------------------------------------------------
 step "Gotowe"
 if (( ERR )); then
   warn "Są problemy: sprawdź pozycje oznaczone '!'."
 else
-  okm "Plik GRUB jest poprawny."
+  okm "Plik GRUB jest poprawny, pendrive'y zablokowane."
   say "Zrestartuj komputer (sudo reboot) i sprawdź, czy komunikat"
   say "\"błąd: błędny blok środowiska\" już się nie pojawia."
 fi
