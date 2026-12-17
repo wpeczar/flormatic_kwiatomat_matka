@@ -10,6 +10,7 @@ Numer w nazwie to kolejność użycia. Skrypty uruchamia się na kwiatomacie prz
 | [`05-ssh-klucze.sh`](05-ssh-klucze.sh) | Na matce przed klonowaniem; po zmianie kluczy także na działających automatach. | Logowanie SSH na `kw4` tylko kluczami adminów i kluczem awaryjnym z pliku `klucze/kw4`; wyłącza logowanie hasłem przez SSH. Z `--sprawdz` tylko sprawdza plik z kluczami (bez root). Opis niżej. |
 | [`06-przygotuj-do-klonowania.sh`](06-przygotuj-do-klonowania.sh) | Na matce, tuż przed klonowaniem dysku. | Sprzątanie: historia poleceń, `~/.cache`, `known_hosts`, cache apt, `/tmp`, `/var/tmp`, logi. Nic innego nie zmienia i nie wyłącza komputera. Opis niżej. |
 | [`07-po-klonowaniu.sh`](07-po-klonowaniu.sh) | Na każdym klonie, z `/home/kw4/scripts/` (też opcja 9 menu SSH). | Naprawia uszkodzony `/boot/grub/grubenv` (komunikat GRUB „błąd: błędny blok środowiska” przy starcie). Poprawnego pliku nie zmienia. Opis niżej. |
+| [`08-wdrozenie.sh`](08-wdrozenie.sh) | Na **laptopie**, przy wdrażaniu wersji (teraz K3.9) na automaty, które już pracują. | Przez SSH wgrywa skrypty do `/home/kw4/scripts/`, uruchamia 03 i 05 (z kontrolą logowania kluczem i automatycznym cofnięciem), podmienia menu SSH, zapisuje wersję w `/etc/kwiatomat/wersja`. Z `--sprawdz` tylko pokazuje stan automatów. Opis niżej. |
 
 Pozostałe pliki:
 
@@ -205,6 +206,53 @@ tworzy nowy i ponownie uruchamia `grub-common` i `grub-initrd-fallback`. Potem `
 
 Jeśli komunikat pojawia się na **każdym** klonie, obraz dysku najpewniej pochodzi sprzed naprawy na komputerze matce.
 Napraw plik na komputerze matce (skrypt 07 albo krok 11 skryptu 03) i zrób nowy obraz.
+
+## Wdrożenie wersji K3.9 na pracujące automaty: `08-wdrozenie.sh`
+
+Wersja K3.9 to stan gałęzi `version/K3.9`: skrypty 03, 04, 05, 07, klucze z `klucze/kw4` i menu SSH.
+Automaty sklonowane z nowego obrazu matki mają ją od razu; pracujące automaty aktualizujesz z laptopa (Linux albo WSL):
+```bash
+git checkout version/K3.9
+```
+Najpierw sprawdź stan, niczego nie zmieniając (pyta o hasło `kw4` do sudo):
+```bash
+./08-wdrozenie.sh --sprawdz <adres>
+```
+Wdrożenie, **najpierw na jednym automacie**:
+```bash
+./08-wdrozenie.sh <adres>
+```
+Potem na pozostałych, z pliku z adresami (jeden adres w linii, `#` to komentarz):
+```bash
+./08-wdrozenie.sh -f automaty.txt
+```
+
+Na każdym automacie skrypt po kolei:
+1. otwiera połączenie SSH, które zostaje otwarte do końca (zabezpieczenie przed odcięciem), i pyta o hasło `kw4`
+   do sudo (raz na całą serię; ponownie tylko wtedy, gdy na danym automacie hasło jest inne),
+2. wgrywa do `/home/kw4/scripts/` skrypty 03, 04, 05, 07, `klucze/kw4`, menu SSH i plik `WERSJA`,
+3. uruchamia `03-zmiany-bezpieczenstwa.sh` i sprawdza, że serwer SSH przyjmuje nowe połączenia,
+4. uruchamia `05-ssh-klucze.sh` (instaluje klucze), loguje się **nowym połączeniem samym kluczem**, uruchamia 05
+   ponownie z tamtej sesji (dopiero wtedy wyłącza logowanie SSH hasłem) i sprawdza, że hasło jest odrzucane
+   (`Permission denied (publickey).`). Jeśli logowanie kluczem nie działa, przez otwarte połączenie cofa zmianę z 05:
+   hasło przez SSH wraca,
+5. podmienia `~/.bashrc` na menu SSH z projektu (poprzednie zostaje jako `~/.bashrc.przed-K3.9-<data>`),
+6. zapisuje `/etc/kwiatomat/wersja` (wersja, commit, data) i sprawdza stan: ustawienia SSH, zgodność kluczy
+   z `klucze/kw4`, menu, wyłączone automatyczne aktualizacje, usługi `vending-app`, `flormatic-display-guard`,
+   `ssh`, `fail2ban`.
+
+Przy pierwszym problemie skrypt kończy pracę i nie rusza kolejnych automatów. Aplikacji nie zatrzymuje i nie restartuje komputera
+(karta dźwiękowa zniknie po najbliższym restarcie). Blokadę pendrive'ów włączasz tak samo jak w 03:
+`USB_STORAGE_OFF=1 ./08-wdrozenie.sh <adres>`.
+
+Wymagania: Twój klucz jest w `klucze/kw4` i ssh go używa (agent, `~/.ssh/config` albo `SSH_KEY=~/.ssh/id_ed25519`).
+Skrypt wdraża tylko zatwierdzoną wersję: przy niezatwierdzonych zmianach albo innym commicie niż `version/K3.9` odmawia.
+Log przebiegu: `logi-wdrozen/` (poza gitem, bo zawiera adresy automatów).
+
+Po wdrożeniu sprawdź ręcznie: sprzedaż testową, dotyk, Modbus, NoMachine. Wersję na automacie pokazuje:
+```bash
+cat /etc/kwiatomat/wersja
+```
 
 ## Szyfrowanie dysku (LUKS + TPM): ważne przy klonowaniu
 
