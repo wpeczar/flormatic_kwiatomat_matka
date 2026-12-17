@@ -1,3 +1,24 @@
+## Skrypty
+
+Numer w nazwie to kolejność użycia. Skrypty uruchamia się na kwiatomacie przez `sudo`.
+
+| Skrypt | Gdzie i kiedy | Co robi |
+|---|---|---|
+| [`audyt/00-audyt.sh`](audyt/00-audyt.sh) | Na kwiatomacie, przed zmianami i po nich. | Audyt bezpieczeństwa **tylko do odczytu**: system, aktualizacje, sieć i otwarte porty, firewall, usługi, SSH i próby logowania, fail2ban, konta, USB, logi; na końcu wnioski. Zapisuje raport w bieżącym katalogu (raport jest poufny: adresy IP, konta). |
+| [`03-zmiany-bezpieczenstwa.sh`](03-zmiany-bezpieczenstwa.sh) | Na matce i na działających automatach. | Utwardzenie na podstawie audytu: root bez dostępu przez SSH, utwardzony SSH (`AllowUsers kw4`, port 2254 bez zmian, reguła UFW dla LAN), fail2ban z wyjątkami dla LAN i VPN, wyłączenie zbędnych usług (CUPS, Bluetooth, Wi-Fi, SSSD, avahi i inne) i dźwięku, bez pustych haseł, utwardzenie jądra i Ctrl+Alt+Del, auditd, wyłączenie **wszystkich** automatycznych aktualizacji, naprawa `grubenv`. Blokada pendrive'ów tylko z `USB_STORAGE_OFF=1`. Nie rusza VPN, NoMachine ani aplikacji. Opis i cofanie: [readme-zmiany-bezpieczenstwo.md](readme-zmiany-bezpieczenstwo.md). |
+| [`04-aktualizacja-reczna.sh`](04-aktualizacja-reczna.sh) | Ręcznie, np. raz w miesiącu, najpierw na jednym automacie; najlepiej z NoMachine albo przy monitorze. | Bezpieczna ręczna aktualizacja Ubuntu: kopia konfiguracji i listy pakietów, symulacja, instalacja po potwierdzeniu, kontrola ustawień, restart. Z `--po-restarcie` sprawdza automat po restarcie. Zachowuje pliki konfiguracyjne, bez `autoremove` i bez snapów. Opis: [readme-zmiany-bezpieczenstwo.md](readme-zmiany-bezpieczenstwo.md), rozdział 8. |
+| [`05-ssh-klucze.sh`](05-ssh-klucze.sh) | Na matce przed klonowaniem; po zmianie kluczy także na działających automatach. | Logowanie SSH na `kw4` tylko kluczami adminów i kluczem awaryjnym z pliku `klucze/kw4`; wyłącza logowanie hasłem przez SSH. Z `--sprawdz` tylko sprawdza plik z kluczami (bez root). Opis niżej. |
+| [`06-przygotuj-do-klonowania.sh`](06-przygotuj-do-klonowania.sh) | Na matce, tuż przed klonowaniem dysku. | Sprzątanie: historia poleceń, `~/.cache`, `known_hosts`, cache apt, `/tmp`, `/var/tmp`, logi. Nic innego nie zmienia i nie wyłącza komputera. Opis niżej. |
+| [`07-po-klonowaniu.sh`](07-po-klonowaniu.sh) | Na każdym klonie, z `/home/kw4/scripts/` (też opcja 9 menu SSH). | Naprawia uszkodzony `/boot/grub/grubenv` (komunikat GRUB „błąd: błędny blok środowiska” przy starcie). Poprawnego pliku nie zmienia. Opis niżej. |
+
+Pozostałe pliki:
+
+| Plik | Co zawiera |
+|---|---|
+| [`klucze/kw4`](klucze/kw4) | Klucze publiczne SSH adminów i klucz awaryjny; z niego korzysta `05-ssh-klucze.sh`. |
+| [`konsolka_09_12_2026/.bashrc-kwiatomat`](konsolka_09_12_2026/.bashrc-kwiatomat) | Menu wyświetlane po zalogowaniu przez SSH (monitorowanie, temperatury, restart, osuszanie, kopia logów, klucz API, naprawa po klonowaniu). Na automacie jako `/home/kw4/.bashrc`. |
+| [`readme-zmiany-bezpieczenstwo.md`](readme-zmiany-bezpieczenstwo.md) | Wyniki audytu, opis zmian skryptu 03 i ich cofania, ręczna aktualizacja skryptem 04. |
+
 ## Logowanie SSH kluczami: `05-ssh-klucze.sh`
 
 Wszyscy admini logują się na konto `kw4`, każdy **własnym** kluczem. Jest też jeden klucz awaryjny.
